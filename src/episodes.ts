@@ -35,5 +35,17 @@ import ep4_4 from '../data/episodes/4_4.json';
 import ep4_4_2 from '../data/episodes/4_4_2.json';
 import ep4_5_1 from '../data/episodes/4_5_1.json';
 import ep4_5_2 from '../data/episodes/4_5_2.json';
+import ep5_1_1 from '../data/episodes/5_1_1.json';
+import ep5_1_2 from '../data/episodes/5_1_2.json';
+import ep5_2_1 from '../data/episodes/5_2_1.json';
+import ep5_2_2 from '../data/episodes/5_2_2.json';
+import ep5_2_3 from '../data/episodes/5_2_3.json';
+import ep5_3_1 from '../data/episodes/5_3_1.json';
+import ep5_3_2 from '../data/episodes/5_3_2.json';
+import ep5_4 from '../data/episodes/5_4.json';
+import ep5_5 from '../data/episodes/5_5.json';
+import ep6_1 from '../data/episodes/6_1.json';
+import ep6_2 from '../data/episodes/6_2.json';
+import ep6_3 from '../data/episodes/6_3.json';
 
-export const EPISODES: Episode[] = [ep1_1 as Episode, ep1_2 as Episode, ep1_3 as Episode, ep1_3_2 as Episode, ep1_3_3 as Episode, ep1_4 as Episode, ep1_4_2 as Episode, ep1_5_1 as Episode, ep1_5_2 as Episode, ep2_1_1 as Episode, ep2_1_2 as Episode, ep2_2_1 as Episode, ep2_2_2 as Episode, ep2_3_1 as Episode, ep2_3_2 as Episode, ep2_4_1 as Episode, ep2_4_2 as Episode, ep2_5_1 as Episode, ep2_5_2 as Episode, ep3_1 as Episode, ep3_2 as Episode, ep3_3 as Episode, ep3_4_1 as Episode, ep3_4_2 as Episode, ep3_5 as Episode, ep4_1 as Episode, ep4_1_2 as Episode, ep4_2 as Episode, ep4_2_2 as Episode, ep4_3 as Episode, ep4_3_2 as Episode, ep4_4 as Episode, ep4_4_2 as Episode, ep4_5_1 as Episode, ep4_5_2 as Episode];
+export const EPISODES: Episode[] = [ep1_1 as Episode, ep1_2 as Episode, ep1_3 as Episode, ep1_3_2 as Episode, ep1_3_3 as Episode, ep1_4 as Episode, ep1_4_2 as Episode, ep1_5_1 as Episode, ep1_5_2 as Episode, ep2_1_1 as Episode, ep2_1_2 as Episode, ep2_2_1 as Episode, ep2_2_2 as Episode, ep2_3_1 as Episode, ep2_3_2 as Episode, ep2_4_1 as Episode, ep2_4_2 as Episode, ep2_5_1 as Episode, ep2_5_2 as Episode, ep3_1 as Episode, ep3_2 as Episode, ep3_3 as Episode, ep3_4_1 as Episode, ep3_4_2 as Episode, ep3_5 as Episode, ep4_1 as Episode, ep4_1_2 as Episode, ep4_2 as Episode, ep4_2_2 as Episode, ep4_3 as Episode, ep4_3_2 as Episode, ep4_4 as Episode, ep4_4_2 as Episode, ep4_5_1 as Episode, ep4_5_2 as Episode, ep5_1_1 as Episode, ep5_1_2 as Episode, ep5_2_1 as Episode, ep5_2_2 as Episode, ep5_2_3 as Episode, ep5_3_1 as Episode, ep5_3_2 as Episode, ep5_4 as Episode, ep5_5 as Episode, ep6_1 as Episode, ep6_2 as Episode, ep6_3 as Episode];
