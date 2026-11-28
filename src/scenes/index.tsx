@@ -167,7 +167,7 @@ const Columns: React.FC<P> = ({scene}) => {
             </Reveal>
             {it.sub ? (
               <div style={{marginTop: 32, width: w - 24}}>
-                {it.sub.split(' · ').map((line, j) => (
+                {(it.sub.split(' · ').length > 3 ? [it.sub] : it.sub.split(' · ')).map((line, j) => (
                   <Reveal key={j} start={s + 9 + j * 3}>
                     <div style={{fontSize: T.body + 4, lineHeight: 1.5, color: '#333'}}>{line}</div>
                   </Reveal>
