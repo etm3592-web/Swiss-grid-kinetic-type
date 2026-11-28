@@ -30,5 +30,10 @@ import ep4_1_2 from '../data/episodes/4_1_2.json';
 import ep4_2 from '../data/episodes/4_2.json';
 import ep4_2_2 from '../data/episodes/4_2_2.json';
 import ep4_3 from '../data/episodes/4_3.json';
+import ep4_3_2 from '../data/episodes/4_3_2.json';
+import ep4_4 from '../data/episodes/4_4.json';
+import ep4_4_2 from '../data/episodes/4_4_2.json';
+import ep4_5_1 from '../data/episodes/4_5_1.json';
+import ep4_5_2 from '../data/episodes/4_5_2.json';
 
-export const EPISODES: Episode[] = [ep1_1 as Episode, ep1_2 as Episode, ep1_3 as Episode, ep1_3_2 as Episode, ep1_3_3 as Episode, ep1_4 as Episode, ep1_4_2 as Episode, ep1_5_1 as Episode, ep1_5_2 as Episode, ep2_1_1 as Episode, ep2_1_2 as Episode, ep2_2_1 as Episode, ep2_2_2 as Episode, ep2_3_1 as Episode, ep2_3_2 as Episode, ep2_4_1 as Episode, ep2_4_2 as Episode, ep2_5_1 as Episode, ep2_5_2 as Episode, ep3_1 as Episode, ep3_2 as Episode, ep3_3 as Episode, ep3_4_1 as Episode, ep3_4_2 as Episode, ep3_5 as Episode, ep4_1 as Episode, ep4_1_2 as Episode, ep4_2 as Episode, ep4_2_2 as Episode, ep4_3 as Episode];
+export const EPISODES: Episode[] = [ep1_1 as Episode, ep1_2 as Episode, ep1_3 as Episode, ep1_3_2 as Episode, ep1_3_3 as Episode, ep1_4 as Episode, ep1_4_2 as Episode, ep1_5_1 as Episode, ep1_5_2 as Episode, ep2_1_1 as Episode, ep2_1_2 as Episode, ep2_2_1 as Episode, ep2_2_2 as Episode, ep2_3_1 as Episode, ep2_3_2 as Episode, ep2_4_1 as Episode, ep2_4_2 as Episode, ep2_5_1 as Episode, ep2_5_2 as Episode, ep3_1 as Episode, ep3_2 as Episode, ep3_3 as Episode, ep3_4_1 as Episode, ep3_4_2 as Episode, ep3_5 as Episode, ep4_1 as Episode, ep4_1_2 as Episode, ep4_2 as Episode, ep4_2_2 as Episode, ep4_3 as Episode, ep4_3_2 as Episode, ep4_4 as Episode, ep4_4_2 as Episode, ep4_5_1 as Episode, ep4_5_2 as Episode];
