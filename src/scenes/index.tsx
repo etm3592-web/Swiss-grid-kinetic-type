@@ -206,6 +206,8 @@ const Cards: React.FC<P> = ({scene}) => {
   const rowH = rows === 1 ? 520 : (H - GRID.bottom - top - 20) / rows;
   const numbered = Boolean(scene.numbered);
   const note = scene.note as Item | undefined;
+  const numSize = rows > 2 ? 80 : rows > 1 ? 104 : 132;
+  const textSize = numbered ? (perRow >= 5 ? T.body + 2 : T.h3 - 4) : T.body + 4;
   return (
     <SceneFrame>
       <Kicker text={scene.kicker} />
@@ -220,14 +222,14 @@ const Cards: React.FC<P> = ({scene}) => {
             <Rule start={s} width={w} weight={numbered ? 10 : 3} />
             {numbered ? (
               <Reveal start={s + 3} style={{marginTop: 20}}>
-                <div style={{...mono, fontSize: 132, fontWeight: 600, lineHeight: 1, color: C.red}}>{i + 1}</div>
+                <div style={{...mono, fontSize: numSize, fontWeight: 600, lineHeight: 1, color: C.red}}>{i + 1}</div>
               </Reveal>
             ) : null}
-            <Reveal start={s + 4} style={{marginTop: numbered ? 36 : 18}}>
+            <Reveal start={s + 4} style={{marginTop: numbered ? (rows > 1 ? 20 : 36) : 18}}>
               <div style={{...mono, fontSize: T.small - 2, color: numbered ? C.grey : C.red}}>{it.en}</div>
             </Reveal>
             <Reveal start={s + 6} style={{marginTop: 12}}>
-              <div style={{fontSize: numbered ? T.h3 - 4 : T.body + 4, fontWeight: 700, lineHeight: 1.35}}>{it.text}</div>
+              <div style={{fontSize: textSize, fontWeight: 700, lineHeight: 1.35}}>{it.text}</div>
             </Reveal>
           </div>
         );
