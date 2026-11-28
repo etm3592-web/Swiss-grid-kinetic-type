@@ -383,12 +383,13 @@ const Summary: React.FC<P> = ({scene}) => {
 };
 
 /* ---------- Outro ---------- */
-const Outro: React.FC<P> = ({episode}) => {
+const Outro: React.FC<P> = ({episode, scene}) => {
   const frames = useSceneFrames();
+  const label = (scene.label as string | undefined) ?? 'บทต่อไป →';
   return (
     <SceneFrame>
       <div style={{position: 'absolute', left: colX(0), top: 330, ...mono, fontSize: T.small + 4, color: C.red}}>
-        <Reveal start={2}>บทต่อไป →</Reveal>
+        <Reveal start={2}>{label}</Reveal>
       </div>
       <div style={{position: 'absolute', left: colX(0), top: 400, width: span(11)}}>
         <Words text={episode.next ?? ''} start={8} style={{fontSize: T.h1 - 16, fontWeight: 700, lineHeight: 1.3}} />
