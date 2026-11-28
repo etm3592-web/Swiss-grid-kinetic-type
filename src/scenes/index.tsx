@@ -285,6 +285,7 @@ const Ladder: React.FC<P> = ({scene}) => {
 const Compare: React.FC<P> = ({scene}) => {
   const cue = useCue();
   const rows = (scene.rows as Item[]) ?? [];
+  const plain = scene.plain === true;
   const f = useCurrentFrame();
   return (
     <SceneFrame>
@@ -300,9 +301,9 @@ const Compare: React.FC<P> = ({scene}) => {
             <Rule start={s} width={span(12)} weight={2} style={{position: 'absolute', left: colX(0), top: y}} />
             <div style={{position: 'absolute', left: colX(0), top: y + 34, width: span(5)}}>
               <Reveal start={s + 2}>
-                <span style={{fontSize: T.h3, color: C.grey, position: 'relative'}}>
+                <span style={{fontSize: T.h3, color: plain ? C.ink : C.grey, position: 'relative', fontWeight: plain ? 500 : 400}}>
                   {r.old}
-                  <span style={{position: 'absolute', left: 0, top: '55%', height: 4, width: `${strike * 100}%`, background: C.grey}} />
+                  {plain ? null : <span style={{position: 'absolute', left: 0, top: '55%', height: 4, width: `${strike * 100}%`, background: C.grey}} />}
                 </span>
               </Reveal>
             </div>
