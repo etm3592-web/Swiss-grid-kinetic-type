@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="คลิปอธิบายทักษะดิจิทัล 54 คลิป แยกตามโมดูล 1–6">
+<meta property="og:title" content="คลิปทักษะดิจิทัล 6 โมดูล">
+<meta property="og:description" content="คลิปอธิบายทักษะดิจิทัล 54 คลิป แยกตามโมดูล 1–6">
+<meta property="og:image" content="thumb.jpg">
+<title>คลิปทักษะดิจิทัล 6 โมดูล</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap">
+<style>
+/* Layout: the videos' own 12-column Swiss grid — player spans 8 cols, playlist 4; module index below. */
+:root {
+  --paper: #F2F0EB;
+  --paper-2: #E9E6DF;
+  --ink: #111111;
+  --mute: #6E6D68;
+  --rule: #D6D3CC;
+  --red: #E30613;
+  --m1: #1F4FD8; --m2: #0E8A5F; --m3: #E35D0E; --m4: #6B3FD1; --m5: #C79A00; --m6: #3C3C3C;
+  --sans: "IBM Plex Sans Thai", "Noto Sans Thai", Tahoma, system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #151514; --paper-2: #1E1E1C; --ink: #EDEBE6; --mute: #9B9A94; --rule: #2E2D2A; --red: #FF3B3B;
+    --m1: #6C8FF0; --m2: #3DBB8C; --m3: #FF8A45; --m4: #A587F2; --m5: #E2B93A; --m6: #B5B5B0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #151514; --paper-2: #1E1E1C; --ink: #EDEBE6; --mute: #9B9A94; --rule: #2E2D2A; --red: #FF3B3B;
+  --m1: #6C8FF0; --m2: #3DBB8C; --m3: #FF8A45; --m4: #A587F2; --m5: #E2B93A; --m6: #B5B5B0;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1320px; margin: 0 auto; padding-block: 28px 64px; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.chip { display: inline-block; width: 10px; height: 10px; flex: none; }
+
+header.top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; border-bottom: 1px solid var(--ink); padding-bottom: 12px; font-size: 12.5px; letter-spacing: .02em; }
+header.top .l { display: flex; align-items: center; gap: 10px; }
+header.top .l .chip { background: var(--red); }
+h1 { font-size: clamp(30px, 5vw, 56px); line-height: 1.12; font-weight: 700; margin: 28px 0 6px; letter-spacing: -.01em; text-wrap: balance; max-width: 18ch; }
+.lede { color: var(--mute); margin: 0 0 28px; }
+
+.stage { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 24px; align-items: start; }
+.player { min-width: 0; }
+.screen { position: relative; aspect-ratio: 16 / 9; max-width: 100%; background: #000; border: 1px solid var(--rule); }
+.screen video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: #000; }
+.now { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: start; padding: 16px 0 0; }
+.now .num { font-size: 28px; font-weight: 600; line-height: 1.1; color: var(--accent, var(--red)); }
+.now .meta { font-size: 12px; color: var(--mute); display: flex; gap: 8px; align-items: center; letter-spacing: .02em; }
+.now h2 { margin: 2px 0 0; font-size: 21px; line-height: 1.35; font-weight: 600; text-wrap: balance; }
+.nav { display: flex; gap: 6px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.nav button { font-family: var(--mono); font-size: 12px; background: transparent; border: 1px solid var(--ink); padding: 8px 12px; }
+.nav button:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
+.nav button:disabled { opacity: .35; cursor: default; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+
+.queue { border-top: 1px solid var(--ink); min-width: 0; }
+.queue .qh { display: flex; justify-content: space-between; font-size: 12px; padding: 10px 0; color: var(--mute); border-bottom: 1px solid var(--rule); letter-spacing: .02em; }
+.list { list-style: none; margin: 0; padding: 0; }
+.qlist { max-height: min(62vh, 560px); overflow-y: auto; }
+.ep { display: grid; grid-template-columns: 54px minmax(0, 1fr) 44px; gap: 10px; align-items: baseline; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--rule); padding: 10px 6px 10px 0; position: relative; }
+.ep:hover { background: var(--paper-2); }
+.ep .n { font-family: var(--mono); font-size: 12.5px; color: var(--c); font-weight: 600; padding-left: 8px; }
+.ep .t { font-size: 14px; line-height: 1.45; }
+.ep .d { font-family: var(--mono); font-size: 12px; color: var(--mute); text-align: right; font-variant-numeric: tabular-nums; }
+.ep[aria-current="true"] { background: var(--paper-2); }
+.ep[aria-current="true"]::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--c); }
+.ep[aria-current="true"] .t { font-weight: 600; }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 0; margin: 56px 0 0; border-top: 1px solid var(--ink); }
+.tab { display: flex; align-items: center; gap: 8px; background: none; border: 0; border-right: 1px solid var(--rule); padding: 12px 16px; font-family: var(--mono); font-size: 12.5px; color: var(--mute); }
+.tab .chip { background: var(--c); }
+.tab[aria-selected="true"] { color: var(--ink); background: var(--paper-2); box-shadow: inset 0 3px 0 var(--c); }
+.tab:hover { color: var(--ink); }
+
+.modules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 24px; margin-top: 28px; }
+.mod { min-width: 0; }
+.mod h3 { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: baseline; padding-bottom: 10px; border-bottom: 2px solid var(--c); }
+.mod h3 .mn { font-family: var(--mono); font-size: 40px; font-weight: 600; line-height: 1; color: var(--c); }
+.mod h3 .mt { font-size: 16px; line-height: 1.35; font-weight: 600; text-wrap: balance; }
+.mod .ms { font-family: var(--mono); font-size: 11.5px; color: var(--mute); padding: 6px 0 4px; letter-spacing: .02em; }
+
+footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 12px; color: var(--mute); }
+
+@media (max-width: 1000px) {
+  .stage { grid-template-columns: minmax(0, 1fr); }
+  .qlist { max-height: 340px; }
+  .modules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .modules { grid-template-columns: minmax(0, 1fr); }
+  .now { grid-template-columns: auto minmax(0, 1fr); }
+  .now .nav { grid-column: 1 / -1; }
+  .now .nav button { flex: 1; }
+  header.top .r { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header class="top mono">
+    <span class="l"><span class="chip"></span>คลิปอธิบาย · Swiss grid &amp; kinetic type</span>
+    <span class="r" id="total"></span>
+  </header>
+
+  <h1>คลิปทักษะดิจิทัล 6 โมดูล</h1>
+  <p class="lede">เลือกคลิปจากรายการ เล่นจบแล้วไปคลิปถัดไปให้อัตโนมัติ</p>
+
+  <section class="stage" aria-label="เครื่องเล่น">
+    <div class="player">
+      <div class="screen"><video id="vid" controls playsinline preload="metadata"></video></div>
+      <div class="now" id="now">
+        <div class="num mono" id="nowNum"></div>
+        <div>
+          <div class="meta mono" id="nowMeta"></div>
+          <h2 id="nowTitle"></h2>
+        </div>
+        <div class="nav">
+          <button id="prev" type="button" aria-label="คลิปก่อนหน้า">← ก่อนหน้า</button>
+          <button id="next" type="button" aria-label="คลิปถัดไป">ถัดไป →</button>
+        </div>
+      </div>
+    </div>
+    <aside class="queue" aria-label="คลิปในโมดูลนี้">
+      <div class="qh mono"><span id="qTitle"></span><span id="qCount"></span></div>
+      <ul class="list qlist" id="qlist"></ul>
+    </aside>
+  </section>
+
+  <nav class="tabs" role="tablist" id="tabs" aria-label="โมดูล"></nav>
+  <section class="modules" id="modules" aria-label="สารบัญทุกโมดูล"></section>
+
+  <footer class="mono">54 คลิป · 16:9 · 1080p</footer>
+</div>
+
+<script>
+const EPS = [{"id":"1_1","m":1,"mn":"พื้นฐานทักษะดิจิทัล","n":"1.1","t":"ความหมายและความสำคัญของทักษะดิจิทัล","d":218},{"id":"1_2","m":1,"mn":"พื้นฐานทักษะดิจิทัล","n":"1.2","t":"แนวโน้มเทคโนโลยีและผลกระทบต่ออุตสาหกรรมสื่อและโทรคมนาคม","d":194},{"id":"1_3","m":1,"mn":"พื้นฐานทักษะดิจิทัล","n":"1.3","t":"การใช้งานอุปกรณ์ดิจิทัลและซอฟต์แวร์พื้นฐาน","d":145},{"id":"1_3_2","m":1,"mn":"พื้นฐานทักษะดิจิทัล","n":"1.3.2","t":"ซอฟต์แวร์พื้นฐานสำหรับการทำงาน","d":153},{"id":"1_3_3","m":1,"mn":"พื้นฐานทักษะดิจิทัล","n":"1.3.3","t":"การค้นหาสารสนเทศและการประเมินความน่าเชื่อถือ","d":154},{"id":"1_4","m":1,"mn":"พื้นฐานทักษะดิจิทัล","n":"1.4","t":"การจัดการไฟล์และข้อมูลบนคลาวด์","d":146},{"id":"1_4_2","m":1,"mn":"พื้นฐานทักษะดิจิทัล","n":"1.4.2","t":"บริการคลาวด์ การแชร์ไฟล์ และการสำรองข้อมูล","d":156},{"id":"1_5_1","m":1,"mn":"พื้นฐานทักษะดิจิทัล","n":"1.5","t":"ความปลอดภัยเบื้องต้นในการใช้งานอินเทอร์เน็ตและอีเมล","d":150},{"id":"1_5_2","m":1,"mn":"พื้นฐานทักษะดิจิทัล","n":"1.5.2","t":"การใช้อินเทอร์เน็ตและอีเมลอย่างปลอดภัย และสุขภาวะดิจิทัล","d":147},{"id":"2_1_1","m":2,"mn":"การรู้เท่าทันข้อมูล","n":"2.1.1","t":"ข้อมูลคืออะไร? ประเภทและโครงสร้างของข้อมูล","d":197},{"id":"2_1_2","m":2,"mn":"การรู้เท่าทันข้อมูล","n":"2.1.2","t":"คุณภาพของข้อมูล และการประเมินความน่าเชื่อถือ","d":196},{"id":"2_2_1","m":2,"mn":"การรู้เท่าทันข้อมูล","n":"2.2.1","t":"หลักการพื้นฐานของการจัดเก็บและจัดการข้อมูล","d":175},{"id":"2_2_2","m":2,"mn":"การรู้เท่าทันข้อมูล","n":"2.2.2","t":"การจัดเตรียม ทำความสะอาด และคุ้มครองข้อมูล","d":162},{"id":"2_3_1","m":2,"mn":"การรู้เท่าทันข้อมูล","n":"2.3.1","t":"การอ่านและตีความข้อมูลจากแผนภูมิและกราฟ: สถิติพื้นฐาน","d":150},{"id":"2_3_2","m":2,"mn":"การรู้เท่าทันข้อมูล","n":"2.3.2","t":"เลือกแผนภูมิ อ่านแผนภูมิ 5 ขั้น และสรุปข้อค้นพบ","d":164},{"id":"2_4_1","m":2,"mn":"การรู้เท่าทันข้อมูล","n":"2.4.1","t":"แนวปฏิบัติที่ดีในการใช้ข้อมูลในงานสื่อ","d":174},{"id":"2_4_2","m":2,"mn":"การรู้เท่าทันข้อมูล","n":"2.4.2","t":"แนวปฏิบัติในงานโทรคมนาคมและไอที ลิขสิทธิ์ข้อมูล และการใช้ AI","d":169},{"id":"2_5_1","m":2,"mn":"การรู้เท่าทันข้อมูล","n":"2.5.1","t":"เครื่องมือพื้นฐานสำหรับการวิเคราะห์ข้อมูล: Excel และ Google Sheets","d":147},{"id":"2_5_2","m":2,"mn":"การรู้เท่าทันข้อมูล","n":"2.5.2","t":"สูตร ฟังก์ชัน แผนภูมิ และผู้ช่วย AI ในโปรแกรมตารางคำนวณ","d":163},{"id":"3_1","m":3,"mn":"ความปลอดภัยไซเบอร์และข้อมูลส่วนบุคคล","n":"3.1","t":"ความเสี่ยงด้านไซเบอร์และแนวทางการป้องกัน","d":265},{"id":"3_2","m":3,"mn":"ความปลอดภัยไซเบอร์และข้อมูลส่วนบุคคล","n":"3.2","t":"การจัดการรหัสผ่านและการยืนยันตัวตนแบบหลายปัจจัย (MFA)","d":232},{"id":"3_3","m":3,"mn":"ความปลอดภัยไซเบอร์และข้อมูลส่วนบุคคล","n":"3.3","t":"GDPR และกฎหมายความเป็นส่วนตัวของข้อมูลที่เกี่ยวข้อง","d":266},{"id":"3_4_1","m":3,"mn":"ความปลอดภัยไซเบอร์และข้อมูลส่วนบุคคล","n":"3.4.1","t":"การระบุและป้องกันภัยคุกคามทางไซเบอร์: ฟิชชิงและการหลอกลวง","d":144},{"id":"3_4_2","m":3,"mn":"ความปลอดภัยไซเบอร์และข้อมูลส่วนบุคคล","n":"3.4.2","t":"มัลแวร์ แรนซัมแวร์ ภัยที่ใช้ AI และการรับมือเมื่อพลาด","d":148},{"id":"3_5","m":3,"mn":"ความปลอดภัยไซเบอร์และข้อมูลส่วนบุคคล","n":"3.5","t":"การใช้ VPN และแนวทางปกป้องข้อมูลส่วนบุคคล","d":253},{"id":"4_1","m":4,"mn":"การวิเคราะห์และนำเสนอข้อมูล","n":"4.1","t":"พื้นฐานการวิเคราะห์ข้อมูล","d":162},{"id":"4_1_2","m":4,"mn":"การวิเคราะห์และนำเสนอข้อมูล","n":"4.1.2","t":"การทดสอบ A/B กับดักการตีความ และการใช้ AI ช่วยวิเคราะห์","d":141},{"id":"4_2","m":4,"mn":"การวิเคราะห์และนำเสนอข้อมูล","n":"4.2","t":"การใช้ Data Studio และ Power BI เบื้องต้น","d":140},{"id":"4_2_2","m":4,"mn":"การวิเคราะห์และนำเสนอข้อมูล","n":"4.2.2","t":"Data Studio ฟิลด์คำนวณ การผสานข้อมูล และ Power BI","d":149},{"id":"4_3","m":4,"mn":"การวิเคราะห์และนำเสนอข้อมูล","n":"4.3","t":"หลักการออกแบบอินโฟกราฟิกให้อ่านง่ายและน่าสนใจ","d":152},{"id":"4_3_2","m":4,"mn":"การวิเคราะห์และนำเสนอข้อมูล","n":"4.3.2","t":"การเลือกภาพแทนข้อมูลในอินโฟกราฟิก","d":158},{"id":"4_4","m":4,"mn":"การวิเคราะห์และนำเสนอข้อมูล","n":"4.4","t":"การสร้าง Dashboard เพื่อการตัดสินใจในองค์กร","d":140},{"id":"4_4_2","m":4,"mn":"การวิเคราะห์และนำเสนอข้อมูล","n":"4.4.2","t":"การจัดวางแดชบอร์ดและการกำกับดูแล","d":146},{"id":"4_5_1","m":4,"mn":"การวิเคราะห์และนำเสนอข้อมูล","n":"4.5.1","t":"การเล่าเรื่องด้วยข้อมูลสำหรับอุตสาหกรรมสื่อ","d":142},{"id":"4_5_2","m":4,"mn":"การวิเคราะห์และนำเสนอข้อมูล","n":"4.5.2","t":"รูปแบบการนำเสนอในอุตสาหกรรมสื่อ","d":144},{"id":"5_1_1","m":5,"mn":"AI, Machine Learning และ Big Data","n":"5.1.1","t":"AI ในงานสื่อและโทรคมนาคม: โอกาสและความท้าทาย","d":141},{"id":"5_1_2","m":5,"mn":"AI, Machine Learning และ Big Data","n":"5.1.2","t":"ข้อจำกัด ความท้าทาย และกฎหมายด้าน AI","d":238},{"id":"5_2_1","m":5,"mn":"AI, Machine Learning และ Big Data","n":"5.2.1","t":"การใช้เครื่องมือ AI เพื่อช่วยวิเคราะห์ข้อมูล","d":121},{"id":"5_2_2","m":5,"mn":"AI, Machine Learning และ Big Data","n":"5.2.2","t":"การเขียนคำสั่งและการตรวจสอบผลลัพธ์จาก AI","d":139},{"id":"5_2_3","m":5,"mn":"AI, Machine Learning และ Big Data","n":"5.2.3","t":"การแบ่งงานระหว่างมนุษย์กับ AI","d":117},{"id":"5_3_1","m":5,"mn":"AI, Machine Learning และ Big Data","n":"5.3.1","t":"Machine Learning เบื้องต้นสำหรับการวิเคราะห์ข้อมูล","d":131},{"id":"5_3_2","m":5,"mn":"AI, Machine Learning และ Big Data","n":"5.3.2","t":"อัลกอริทึม การวัดผล และความเป็นธรรมของแบบจำลอง","d":140},{"id":"5_4","m":5,"mn":"AI, Machine Learning และ Big Data","n":"5.4","t":"Big Data กับอุตสาหกรรมสื่อและโทรคมนาคม","d":201},{"id":"5_5","m":5,"mn":"AI, Machine Learning และ Big Data","n":"5.5","t":"อนาคตของเทคโนโลยีดิจิทัล: เทรนด์สำคัญที่ต้องจับตามอง","d":224},{"id":"6_1","m":6,"mn":"จริยธรรมดิจิทัล","n":"6.1","t":"ความสำคัญของจริยธรรมดิจิทัลในยุคข้อมูล","d":126},{"id":"6_2","m":6,"mn":"จริยธรรมดิจิทัล","n":"6.2","t":"จรรยาบรรณวิชาชีพสำหรับบุคลากรในอุตสาหกรรมสื่อและโทรคมนาคม","d":150},{"id":"6_3","m":6,"mn":"จริยธรรมดิจิทัล","n":"6.3","t":"ความเป็นกลางของข้อมูลและการนำเสนอข่าวอย่างมีจริยธรรม","d":127},{"id":"6_4","m":6,"mn":"จริยธรรมดิจิทัล","n":"6.4","t":"อคติในอัลกอริทึมและปัญหาความเป็นธรรมทางดิจิทัล","d":224},{"id":"6_5","m":6,"mn":"จริยธรรมดิจิทัล","n":"6.5","t":"แนวทางการใช้ข้อมูลเพื่อป้องกันการบิดเบือนข่าวสาร","d":189},{"id":"6_6","m":6,"mn":"จริยธรรมดิจิทัล","n":"6.6","t":"ความรับผิดชอบขององค์กรและบุคคลต่อข้อมูลผู้บริโภค","d":194},{"id":"6_7","m":6,"mn":"จริยธรรมดิจิทัล","n":"6.7","t":"Deepfake และการจัดการข้อมูลปลอมในอุตสาหกรรมสื่อ","d":178},{"id":"6_8","m":6,"mn":"จริยธรรมดิจิทัล","n":"6.8","t":"ผลกระทบของ Big Data และ AI ต่อความเป็นส่วนตัวและสิทธิมนุษยชน","d":206},{"id":"6_9","m":6,"mn":"จริยธรรมดิจิทัล","n":"6.9","t":"กรณีศึกษา: ประเด็นจริยธรรมในอุตสาหกรรมสื่อและโทรคมนาคม","d":259},{"id":"6_10","m":6,"mn":"จริยธรรมดิจิทัล","n":"6.10","t":"อนาคตของจริยธรรมดิจิทัล: กรอบแนวทางและมาตรฐานสากล","d":263}];
+const MODS = {1:'พื้นฐานทักษะดิจิทัล',2:'การรู้เท่าทันข้อมูล',3:'ความปลอดภัยไซเบอร์และข้อมูลส่วนบุคคล',4:'การวิเคราะห์และนำเสนอข้อมูล',5:'AI, Machine Learning และ Big Data',6:'จริยธรรมดิจิทัล'};
+const $ = (id) => document.getElementById(id);
+const vid = $('vid');
+const fmt = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+const fmtLong = (s) => { const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60); return (h ? h + ' ชม. ' : '') + m + ' นาที'; };
+const col = (m) => `var(--m${m})`;
+const hashOf = (e) => 'ep-' + e.id.replace(/_/g, '-');
+let cur = 0, filter = 0;
+
+$('total').textContent = `${EPS.length} คลิป · ${fmtLong(EPS.reduce((a, e) => a + e.d, 0))}`;
+
+function epButton(e, i) {
+  const li = document.createElement('li');
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'ep'; b.dataset.i = i; b.style.setProperty('--c', col(e.m));
+  b.innerHTML = `<span class="n"></span><span class="t"></span><span class="d"></span>`;
+  b.querySelector('.n').textContent = e.n;
+  b.querySelector('.t').textContent = e.t;
+  b.querySelector('.d').textContent = fmt(e.d);
+  b.addEventListener('click', () => { play(i, true); if (b.closest('#modules')) document.querySelector('.stage').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  li.append(b);
+  return li;
+}
+
+// Module tabs + index
+const tabs = $('tabs');
+[0, 1, 2, 3, 4, 5, 6].forEach((m) => {
+  const t = document.createElement('button');
+  t.type = 'button'; t.className = 'tab'; t.setAttribute('role', 'tab'); t.dataset.m = m;
+  t.style.setProperty('--c', m ? col(m) : 'var(--ink)');
+  t.innerHTML = m ? `<span class="chip"></span>M${m}` : 'ทั้งหมด';
+  t.addEventListener('click', () => setFilter(m));
+  tabs.append(t);
+});
+const modules = $('modules');
+for (let m = 1; m <= 6; m++) {
+  const eps = EPS.map((e, i) => [e, i]).filter(([e]) => e.m === m);
+  const sec = document.createElement('div');
+  sec.className = 'mod'; sec.dataset.m = m; sec.style.setProperty('--c', col(m));
+  sec.innerHTML = `<h3><span class="mn">${m}</span><span class="mt"></span></h3><div class="ms"></div><ul class="list"></ul>`;
+  sec.querySelector('.mt').textContent = MODS[m];
+  sec.querySelector('.ms').textContent = `${eps.length} คลิป · ${fmtLong(eps.reduce((a, [e]) => a + e.d, 0))}`;
+  const ul = sec.querySelector('ul');
+  eps.forEach(([e, i]) => ul.append(epButton(e, i)));
+  modules.append(sec);
+}
+
+function setFilter(m) {
+  filter = m;
+  tabs.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-selected', String(+t.dataset.m === m)));
+  modules.querySelectorAll('.mod').forEach((s) => { s.hidden = m !== 0 && +s.dataset.m !== m; });
+}
+
+function renderQueue() {
+  const e = EPS[cur];
+  const ql = $('qlist');
+  ql.innerHTML = '';
+  const eps = EPS.map((x, i) => [x, i]).filter(([x]) => x.m === e.m);
+  eps.forEach(([x, i]) => ql.append(epButton(x, i)));
+  $('qTitle').textContent = `M${e.m} ${MODS[e.m]}`;
+  $('qCount').textContent = `${eps.findIndex(([, i]) => i === cur) + 1}/${eps.length}`;
+}
+
+function play(i, autoplay) {
+  cur = Math.max(0, Math.min(EPS.length - 1, i));
+  const e = EPS[cur];
+  vid.src = `v/${e.id}.mp4`;
+  document.querySelector('.now').style.setProperty('--accent', col(e.m));
+  $('nowNum').textContent = e.n;
+  $('nowMeta').innerHTML = `<span class="chip" style="background:${col(e.m)}"></span><span></span>`;
+  $('nowMeta').lastChild.textContent = `M${e.m} · ${MODS[e.m]} · ${fmt(e.d)}`;
+  $('nowTitle').textContent = e.t;
+  $('prev').disabled = cur === 0;
+  $('next').disabled = cur === EPS.length - 1;
+  renderQueue();
+  document.querySelectorAll('.ep').forEach((b) => b.setAttribute('aria-current', String(+b.dataset.i === cur)));
+  const active = $('qlist').querySelector('[aria-current="true"]');
+  if (active) { const ql = $('qlist'); ql.scrollTop = active.offsetTop - ql.offsetTop - 40; }
+  if (location.hash !== '#' + hashOf(e)) { try { history.replaceState(null, '', '#' + hashOf(e)); } catch (_) {} }
+  if (autoplay) vid.play().catch(() => {});
+}
+
+$('prev').addEventListener('click', () => play(cur - 1, true));
+$('next').addEventListener('click', () => play(cur + 1, true));
+vid.addEventListener('ended', () => { if (cur < EPS.length - 1) play(cur + 1, true); });
+
+function fromHash() {
+  const h = location.hash.slice(1);
+  const i = EPS.findIndex((e) => hashOf(e) === h);
+  return i;
+}
+window.addEventListener('hashchange', () => { const i = fromHash(); if (i >= 0 && i !== cur) play(i, false); });
+
+setFilter(0);
+const start = fromHash();
+play(start >= 0 ? start : 0, false);
+</script>
+
+</body>
+</html>
