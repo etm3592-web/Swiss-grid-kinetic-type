@@ -11,6 +11,7 @@ const args = process.argv.slice(2);
 const stillsOnly = args.includes('--stills-only');
 const noStills = args.includes('--no-stills');
 const outDir = args.find((a) => a.startsWith('--out-dir='))?.split('=')[1] ?? 'out';
+const copyTo = args.find((a) => a.startsWith('--copy-to='))?.split('=')[1];
 const ids = args.filter((a) => !a.startsWith('--'));
 const browserExecutable = fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined;
 
@@ -54,4 +55,5 @@ for (const id of ids) {
     concurrency: 4,
   });
   console.log(`${id}: ${(composition.durationInFrames / composition.fps).toFixed(1)}s → ${path.join(outDir, `${id}.mp4`)}`);
+  if (copyTo) fs.copyFileSync(path.join(outDir, `${id}.mp4`), path.join(copyTo, `${id}.mp4`));
 }

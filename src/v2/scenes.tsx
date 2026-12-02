@@ -8,6 +8,7 @@ import {Reveal} from '../components/motion';
 import {useCue} from '../timing';
 import type {Episode, Scene} from '../types';
 import type {Section} from './Episode2';
+import {CardsG, ChecklistG, ColumnsG, CompareG, HookText, LadderG, ListG, StatementG, TitleAgenda} from './generic';
 import {Box, Exit, HRule, K, L, OutlineTag, T2, fmt, gauss, lerp, num, quantile, rng, sans, useP} from './look';
 
 type P = {scene: Scene; episode: Episode; hold: boolean; cont: boolean; prev?: Scene; section?: Section};
@@ -946,14 +947,13 @@ const Outro2: React.FC<P> = ({scene, episode, prev, cont}) => {
   return (
     <Exit>
       <SummaryList items={items} starts={items.map(() => -100)} />
-      <div style={{position: 'absolute', left: CX, top: 660, width: CW, height: 200, overflow: 'hidden'}}>
-        <div style={{position: 'absolute', inset: 0, background: K.ink, transform: `translateY(${(1 - p) * 100}%)`}} />
-        <div style={{position: 'absolute', left: 36, top: 30}}>
+      <div style={{position: 'absolute', left: CX, top: 640, width: CW, overflow: 'hidden'}}>
+        <div style={{background: K.ink, padding: '30px 36px 34px', transform: `translateY(${(1 - p) * 100}%)`}}>
           <Reveal start={10}>
             <div style={{...sans, fontSize: 24, fontWeight: 600, color: K.red}}>{(scene.label as string) ?? 'ตอนต่อไป'}</div>
           </Reveal>
           <Reveal start={13}>
-            <div style={{...sans, fontSize: 46, fontWeight: 700, color: K.paper, marginTop: 6}}>{episode.next}</div>
+            <div style={{...sans, fontSize: (episode.next ?? '').length > 34 ? 38 : 46, fontWeight: 700, color: K.paper, marginTop: 6, lineHeight: 1.3}}>{episode.next}</div>
           </Reveal>
           {scene.sub ? (
             <Reveal start={16}>
@@ -966,9 +966,19 @@ const Outro2: React.FC<P> = ({scene, episode, prev, cont}) => {
   );
 };
 
+const HookAny: React.FC<P> = (p) => (p.scene.series ? <Hook2 {...p} /> : <HookText {...p} />);
+const TitleAny: React.FC<P> = (p) => (p.prev?.series ? <Title2 {...p} /> : <TitleAgenda {...p} />);
+
 const SCENES2: Record<string, React.FC<P>> = {
-  hook: Hook2,
-  title: Title2,
+  hook: HookAny,
+  title: TitleAny,
+  list: ListG,
+  statement: StatementG,
+  columns: ColumnsG,
+  cards: CardsG,
+  ladder: LadderG,
+  compare: CompareG,
+  checklist: ChecklistG,
   channels: Channels2,
   table: Table2,
   delta: Delta2,

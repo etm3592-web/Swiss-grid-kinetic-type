@@ -10,6 +10,10 @@ import {Music} from '../Episode';
 
 export type Section = {title?: string; sub?: string; chip?: string; source?: string; tag?: string; sidebar?: boolean};
 
+const titleSize = (t: string) => {
+  const n = t.replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g, '').length;
+  return n <= 16 ? 60 : n <= 26 ? 52 : 46;
+};
 const secOf = (s: Record<string, unknown>) => (typeof s.section === 'number' ? s.section : 0);
 
 /** Header: series mark + breadcrumb on the left, section counter on the right, rule below. */
@@ -61,7 +65,7 @@ const Sidebar: React.FC<{sec: Section; n: number}> = ({sec, n}) => {
           <div style={{...sans, fontSize: 30, fontWeight: 700, color: K.red}}>{String(n).padStart(2, '0')}</div>
         </Reveal>
         <Reveal start={4}>
-          <div style={{...sans, fontSize: 60, fontWeight: 700, lineHeight: 1.22}}>{sec.title}</div>
+          <div style={{...sans, fontSize: titleSize(sec.title ?? ''), fontWeight: 700, lineHeight: 1.22}}>{sec.title}</div>
         </Reveal>
         {sec.sub ? (
           <Reveal start={8} style={{marginTop: 18}}>
