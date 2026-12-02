@@ -1,0 +1,191 @@
+import React from 'react';
+import {AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {Reveal} from '../components/motion';
+import {FPS, LEAD} from '../theme';
+import {SceneCtx} from '../timing';
+import type {Alignment, EpisodeProps} from '../types';
+import {Exit, K, L, sans, useP} from './look';
+import {SceneView2} from './scenes';
+import {Music} from '../Episode';
+
+export type Section = {title?: string; sub?: string; chip?: string; source?: string; tag?: string; sidebar?: boolean};
+
+const secOf = (s: Record<string, unknown>) => (typeof s.section === 'number' ? s.section : 0);
+
+/** Header: series mark + breadcrumb on the left, section counter on the right, rule below. */
+const Header: React.FC<EpisodeProps> = ({episode, timed}) => {
+  const frame = useCurrentFrame();
+  const p = useP();
+  const sections = (episode.sections as Section[]) ?? [];
+  const cur = timed.filter((t) => t.from <= frame).at(-1);
+  const n = cur ? secOf(cur.scene) + 1 : 1;
+  return (
+    <AbsoluteFill>
+      <div style={{position: 'absolute', left: L.margin, top: L.headerY - 22, display: 'flex', alignItems: 'center', gap: 16}}>
+        <div style={{width: 22, height: 22, background: K.red, transform: `scale(${p(0, 10)})`}} />
+        <Reveal start={2}>
+          <div style={{...sans, fontSize: 32, fontWeight: 700}}>{episode.moduleName}</div>
+        </Reveal>
+        <div style={{width: 36}} />
+        <Reveal start={6}>
+          <div style={{...sans, fontSize: 24, color: K.grey, fontWeight: 400}}>{`Module ${episode.module} · บทที่ ${episode.number} · ${episode.title}`}</div>
+        </Reveal>
+      </div>
+      <div style={{position: 'absolute', right: 1920 - L.right, top: L.headerY - 24, ...sans, fontSize: 34, fontWeight: 700}}>
+        <Reveal start={4}>{`${String(n).padStart(2, '0')} / ${String(sections.length).padStart(2, '0')}`}</Reveal>
+      </div>
+      <div style={{position: 'absolute', left: L.margin, top: L.headerRule, height: 3, width: (L.right - L.margin) * p(0, 24), background: K.ink}} />
+    </AbsoluteFill>
+  );
+};
+
+const Progress: React.FC = () => {
+  const frame = useCurrentFrame();
+  const {durationInFrames} = useVideoConfig();
+  const w = L.right - L.margin;
+  return (
+    <AbsoluteFill>
+      <div style={{position: 'absolute', left: L.margin, top: L.progressY, width: w, height: 4, background: K.track}} />
+      <div style={{position: 'absolute', left: L.margin, top: L.progressY, width: w * interpolate(frame, [0, durationInFrames - 1], [0, 1]), height: 4, background: K.red}} />
+    </AbsoluteFill>
+  );
+};
+
+/** Section sidebar: number, title, subtitle, chip, source line and the vertical divider. */
+const Sidebar: React.FC<{sec: Section; n: number}> = ({sec, n}) => {
+  const p = useP();
+  return (
+    <Exit>
+      <div style={{position: 'absolute', left: L.margin, top: 152, width: L.sideW}}>
+        <Reveal start={2}>
+          <div style={{...sans, fontSize: 30, fontWeight: 700, color: K.red}}>{String(n).padStart(2, '0')}</div>
+        </Reveal>
+        <Reveal start={4}>
+          <div style={{...sans, fontSize: 60, fontWeight: 700, lineHeight: 1.22}}>{sec.title}</div>
+        </Reveal>
+        {sec.sub ? (
+          <Reveal start={8} style={{marginTop: 18}}>
+            <div style={{...sans, fontSize: 27, color: K.grey, lineHeight: 1.35}}>{sec.sub}</div>
+          </Reveal>
+        ) : null}
+        {sec.chip ? (
+          <Reveal start={10} style={{marginTop: 22}}>
+            <span style={{...sans, display: 'inline-block', background: K.ink, color: K.paper, fontSize: 23, fontWeight: 500, padding: '8px 14px'}}>{sec.chip}</span>
+          </Reveal>
+        ) : null}
+      </div>
+      {sec.source ? (
+        <div style={{position: 'absolute', left: L.margin, top: 868, width: L.sideW}}>
+          <Reveal start={14}>
+            <div style={{...sans, fontSize: 21, color: K.grey}}>{sec.source}</div>
+          </Reveal>
+        </div>
+      ) : null}
+      <div style={{position: 'absolute', left: L.divider, top: L.top, width: 3, height: (L.bottom - L.top) * p(0, 22), background: K.ink}} />
+    </Exit>
+  );
+};
+
+/* ---------- subtitles: the narration split into short phrases, timed from the alignment ---------- */
+const COMBINING = /[ัิ-ฺ็-๎]/g;
+const vis = (s: string) => s.replace(COMBINING, '').length;
+const MAX = 40;
+
+export const chunkNarration = (al: Alignment) => {
+  const text = al.text;
+  const toks: {s: number; e: number}[] = [];
+  let i = 0;
+  while (i < text.length) {
+    while (i < text.length && text[i] === ' ') i++;
+    const s = i;
+    while (i < text.length && text[i] !== ' ') i++;
+    if (i > s) toks.push({s, e: i});
+  }
+  const out: {s: number; e: number}[] = [];
+  let cur: {s: number; e: number} | null = null;
+  for (const t of toks) {
+    if (cur && vis(text.slice(cur.s, t.e)) > MAX) {
+      out.push(cur);
+      cur = null;
+    }
+    cur = cur ? {s: cur.s, e: t.e} : {...t};
+  }
+  if (cur) out.push(cur);
+  return out.map((c) => ({text: text.slice(c.s, c.e), t0: al.starts[c.s] ?? 0}));
+};
+
+const Subtitle: React.FC<{alignment: Alignment}> = ({alignment}) => {
+  const f = useCurrentFrame();
+  const chunks = React.useMemo(() => chunkNarration(alignment), [alignment]);
+  const t = f / FPS - LEAD + 0.05;
+  const cur = chunks.filter((c) => c.t0 <= t).at(-1);
+  if (!cur) return null;
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: L.margin,
+        top: L.subY,
+        height: 72,
+        maxWidth: L.right - L.margin,
+        background: K.ink,
+        color: K.paper,
+        display: 'flex',
+        alignItems: 'center',
+        padding: '0 26px',
+        ...sans,
+        fontSize: 36,
+        fontWeight: 500,
+        whiteSpace: 'nowrap',
+      }}
+    >
+      {cur.text}
+    </div>
+  );
+};
+
+export const Episode2: React.FC<EpisodeProps> = (props) => {
+  const {episode, timed} = props;
+  const sections = (episode.sections as Section[]) ?? [];
+  // group consecutive scenes of the same section so the sidebar persists across them
+  const groups: {sec: number; from: number; frames: number}[] = [];
+  for (const t of timed) {
+    const s = secOf(t.scene);
+    const g = groups.at(-1);
+    if (g && g.sec === s) g.frames += t.frames;
+    else groups.push({sec: s, from: t.from, frames: t.frames});
+  }
+  return (
+    <AbsoluteFill style={{background: K.paper, ...sans, color: K.ink}}>
+      {groups.map((g, i) =>
+        sections[g.sec] && sections[g.sec].sidebar !== false ? (
+          <Sequence key={`side${i}`} from={g.from} durationInFrames={g.frames} name={`side ${g.sec + 1}`}>
+            <SceneCtx.Provider value={{alignment: timed[0].alignment, frames: g.frames}}>
+              <Sidebar sec={sections[g.sec]} n={g.sec + 1} />
+            </SceneCtx.Provider>
+          </Sequence>
+        ) : null,
+      )}
+      {timed.map((t, i) => {
+        const next = timed[i + 1];
+        const hold = Boolean(next && secOf(next.scene) === secOf(t.scene));
+        const prev = timed[i - 1];
+        const cont = Boolean(prev && secOf(prev.scene) === secOf(t.scene));
+        return (
+          <Sequence key={t.index} from={t.from} durationInFrames={t.frames} name={`${t.index} ${t.scene.type}`}>
+            <SceneCtx.Provider value={{alignment: t.alignment, frames: t.frames}}>
+              <SceneView2 scene={t.scene} episode={episode} hold={hold} cont={cont} prev={prev?.scene} section={sections[secOf(t.scene)]} />
+              <Subtitle alignment={t.alignment} />
+            </SceneCtx.Provider>
+            <Sequence from={Math.round(LEAD * FPS)} layout="none">
+              <Audio src={staticFile(`audio/${episode.id}/s${String(t.index).padStart(2, '0')}.mp3`)} />
+            </Sequence>
+          </Sequence>
+        );
+      })}
+      <Music src={episode.music ?? 'music/bed-01.mp3'} />
+      <Header {...props} />
+      <Progress />
+    </AbsoluteFill>
+  );
+};

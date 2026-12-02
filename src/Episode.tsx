@@ -5,6 +5,7 @@ import {SceneView} from './scenes';
 import {C, COL_W, FONT, FPS, GRID, H, LEAD, MODULE_COLOR, T, W, colX} from './theme';
 import {SceneCtx} from './timing';
 import type {EpisodeProps} from './types';
+import {Episode2} from './v2/Episode2';
 
 /** Faint 12-column grid that draws in once and stays as the page structure. */
 const GridLines: React.FC = () => {
@@ -41,7 +42,7 @@ const Chrome: React.FC<EpisodeProps> = ({episode}) => {
 };
 
 /** Background music bed, about 20 dB under the voice, faded in and out. */
-const Music: React.FC<{src: string}> = ({src}) => {
+export const Music: React.FC<{src: string}> = ({src}) => {
   const {durationInFrames} = useVideoConfig();
   return (
     <Audio
@@ -60,6 +61,7 @@ const Music: React.FC<{src: string}> = ({src}) => {
 
 export const EpisodeComp: React.FC<EpisodeProps> = (props) => {
   const {episode, timed} = props;
+  if (episode.layout === 'v2') return <Episode2 {...props} />;
   return (
     <AbsoluteFill style={{background: C.paper, fontFamily: FONT.sans}}>
       <GridLines />

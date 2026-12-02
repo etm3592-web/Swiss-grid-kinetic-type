@@ -16,6 +16,8 @@ export type Episode = {
   title: string;
   next?: string;
   music?: string;
+  layout?: string;
+  sections?: unknown[];
   scenes: Scene[];
 };
 
