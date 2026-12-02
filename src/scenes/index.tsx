@@ -4,6 +4,7 @@ import {Kicker, Reveal, Rule, SceneFrame, Square, Words, useIn} from '../compone
 import {C, FONT, GRID, H, MODULE_COLOR, T, colX, span} from '../theme';
 import {useCue, useSceneFrames} from '../timing';
 import type {Cued, Episode, Scene} from '../types';
+import {CHART_SCENES} from './charts';
 
 type P = {scene: Scene; episode: Episode};
 type Item = Cued & {en?: string; sub?: string; level?: number; accent?: boolean; strike?: boolean; old?: string; new?: string};
@@ -420,6 +421,7 @@ export const SCENES: Record<string, React.FC<P>> = {
   checklist: Checklist,
   summary: Summary,
   outro: Outro,
+  ...CHART_SCENES,
 };
 
 export const SceneView: React.FC<P> = (p) => {
