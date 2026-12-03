@@ -9,6 +9,7 @@ import {useCue} from '../timing';
 import type {Episode, Scene} from '../types';
 import type {Section} from './Episode2';
 import {CardsG, ChecklistG, ColumnsG, CompareG, HookText, LadderG, ListG, StatementG, TitleAgenda} from './generic';
+import {PICTURE_SCENES} from '../v3/pictures';
 import {Box, Exit, HRule, K, L, OutlineTag, T2, fmt, gauss, lerp, num, quantile, rng, sans, useP} from './look';
 
 type P = {scene: Scene; episode: Episode; hold: boolean; cont: boolean; prev?: Scene; section?: Section};
@@ -966,8 +967,13 @@ const Outro2: React.FC<P> = ({scene, episode, prev, cont}) => {
   );
 };
 
-const HookAny: React.FC<P> = (p) => (p.scene.series ? <Hook2 {...p} /> : <HookText {...p} />);
-const TitleAny: React.FC<P> = (p) => (p.prev?.series ? <Title2 {...p} /> : <TitleAgenda {...p} />);
+// Picture-based (v3) variants keep the scene types hook/title/outro so the extra seconds in Root still apply.
+const PH = PICTURE_SCENES['p-hook'];
+const PT = PICTURE_SCENES['p-title'];
+const PN = PICTURE_SCENES['p-next'];
+const HookAny: React.FC<P> = (p) => (p.scene.main ? <PH {...p} /> : p.scene.series ? <Hook2 {...p} /> : <HookText {...p} />);
+const TitleAny: React.FC<P> = (p) => (p.scene.icons ? <PT {...p} /> : p.prev?.series ? <Title2 {...p} /> : <TitleAgenda {...p} />);
+const OutroAny: React.FC<P> = (p) => (p.scene.icon ? <PN {...p} /> : <Outro2 {...p} />);
 
 const SCENES2: Record<string, React.FC<P>> = {
   hook: HookAny,
@@ -987,7 +993,8 @@ const SCENES2: Record<string, React.FC<P>> = {
   time: Time2,
   correl: Correl2,
   summary: Summary2,
-  outro: Outro2,
+  outro: OutroAny,
+  ...PICTURE_SCENES,
 };
 
 export const SceneView2: React.FC<P> = (props) => {

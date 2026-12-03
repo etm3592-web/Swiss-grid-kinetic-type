@@ -6,9 +6,11 @@ import {SceneCtx} from '../timing';
 import type {Alignment, EpisodeProps} from '../types';
 import {Exit, K, L, sans, useP} from './look';
 import {SceneView2} from './scenes';
+import {Icon} from '../v3/pictures';
+import {SideComposition, applyStyle, isBauhaus} from '../v3/bauhaus';
 import {Music} from '../Episode';
 
-export type Section = {title?: string; sub?: string; chip?: string; source?: string; tag?: string; sidebar?: boolean};
+export type Section = {title?: string; sub?: string; chip?: string; source?: string; tag?: string; sidebar?: boolean; icon?: string};
 
 const titleSize = (t: string) => {
   const n = t.replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g, '').length;
@@ -26,7 +28,15 @@ const Header: React.FC<EpisodeProps> = ({episode, timed}) => {
   return (
     <AbsoluteFill>
       <div style={{position: 'absolute', left: L.margin, top: L.headerY - 22, display: 'flex', alignItems: 'center', gap: 16}}>
-        <div style={{width: 22, height: 22, background: K.red, transform: `scale(${p(0, 10)})`}} />
+        {isBauhaus() ? (
+          <div style={{display: 'flex', alignItems: 'flex-end', gap: 4, transform: `scale(${p(0, 10)})`}}>
+            <div style={{width: 24, height: 24, borderRadius: '50%', background: K.red}} />
+            <div style={{width: 18, height: 18, background: K.ink}} />
+            <div style={{width: 22, height: 20, background: K.ink, clipPath: 'polygon(50% 0, 100% 100%, 0 100%)'}} />
+          </div>
+        ) : (
+          <div style={{width: 22, height: 22, background: K.red, transform: `scale(${p(0, 10)})`}} />
+        )}
         <Reveal start={2}>
           <div style={{...sans, fontSize: 32, fontWeight: 700}}>{episode.moduleName}</div>
         </Reveal>
@@ -62,7 +72,13 @@ const Sidebar: React.FC<{sec: Section; n: number}> = ({sec, n}) => {
     <Exit>
       <div style={{position: 'absolute', left: L.margin, top: 152, width: L.sideW}}>
         <Reveal start={2}>
-          <div style={{...sans, fontSize: 30, fontWeight: 700, color: K.red}}>{String(n).padStart(2, '0')}</div>
+          {isBauhaus() ? (
+            <div style={{...sans, width: 58, height: 58, borderRadius: '50%', background: K.red, color: K.paper, fontSize: 26, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 10}}>
+              {String(n).padStart(2, '0')}
+            </div>
+          ) : (
+            <div style={{...sans, fontSize: 30, fontWeight: 700, color: K.red}}>{String(n).padStart(2, '0')}</div>
+          )}
         </Reveal>
         <Reveal start={4}>
           <div style={{...sans, fontSize: titleSize(sec.title ?? ''), fontWeight: 700, lineHeight: 1.22}}>{sec.title}</div>
@@ -76,6 +92,15 @@ const Sidebar: React.FC<{sec: Section; n: number}> = ({sec, n}) => {
           <Reveal start={10} style={{marginTop: 22}}>
             <span style={{...sans, display: 'inline-block', background: K.ink, color: K.paper, fontSize: 23, fontWeight: 500, padding: '8px 14px'}}>{sec.chip}</span>
           </Reveal>
+        ) : null}
+        {sec.icon && isBauhaus() ? (
+          <div style={{marginTop: 44}}>
+            <SideComposition n={n} icon={<Icon name={sec.icon} size={96} color={K.paper} stroke={1.8} />} />
+          </div>
+        ) : sec.icon ? (
+          <div style={{marginTop: 40, transform: `scale(${0.6 + 0.4 * p(8, 16)})`, transformOrigin: 'left center', opacity: p(8, 16)}}>
+            <Icon name={sec.icon} size={170} color={K.red} stroke={1.3} />
+          </div>
         ) : null}
       </div>
       {sec.source ? (
@@ -150,6 +175,7 @@ const Subtitle: React.FC<{alignment: Alignment}> = ({alignment}) => {
 
 export const Episode2: React.FC<EpisodeProps> = (props) => {
   const {episode, timed} = props;
+  applyStyle(episode.style);
   const sections = (episode.sections as Section[]) ?? [];
   // group consecutive scenes of the same section so the sidebar persists across them
   const groups: {sec: number; from: number; frames: number}[] = [];

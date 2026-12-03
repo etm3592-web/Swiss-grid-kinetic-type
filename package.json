@@ -14,9 +14,11 @@
   "dependencies": {
     "@fontsource/ibm-plex-mono": "5.2.5",
     "@fontsource/ibm-plex-sans-thai": "5.2.5",
+    "@fontsource/prompt": "5.2.6",
     "@remotion/bundler": "4.0.300",
     "@remotion/cli": "4.0.300",
     "@remotion/renderer": "4.0.300",
+    "@tabler/icons-react": "^3.31.0",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "remotion": "4.0.300"
