@@ -5,14 +5,14 @@
 //
 // Voice and speed come from the episode JSON: "voice": {"provider": "azure", "name": "th-TH-PremwadeeNeural", "rate": "+0%"}.
 // The key is read from AZURE_SPEECH_KEY; without it a placeholder is sent and the network
-// proxy is expected to inject the real key (a Network secret on the speech host).
+// proxy is expected to inject the real key (a Network secret on <region>.tts.speech.microsoft.com; the account uses region eastasia).
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import sdk from 'microsoft-cognitiveservices-speech-sdk';
 
 const KEY = process.env.AZURE_SPEECH_KEY ?? 'proxy-injected';
-const REGION = process.env.AZURE_SPEECH_REGION ?? 'southeastasia';
+const REGION_ENV = process.env.AZURE_SPEECH_REGION;
 
 const [id, flag] = process.argv.slice(2);
 if (!id) {
@@ -21,7 +21,8 @@ if (!id) {
 }
 const force = flag === '--force';
 const episode = JSON.parse(fs.readFileSync(`data/episodes/${id}.json`, 'utf8'));
-const voice = {name: 'th-TH-PremwadeeNeural', rate: '+0%', ...(episode.voice ?? {})};
+const voice = {name: 'th-TH-PremwadeeNeural', rate: '+0%', region: 'eastasia', ...(episode.voice ?? {})};
+const REGION = REGION_ENV ?? voice.region;
 const outDir = path.join('public', 'audio', id);
 fs.mkdirSync(outDir, {recursive: true});
 

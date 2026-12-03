@@ -11,7 +11,8 @@
   "voice": {
     "provider": "azure",
     "name": "th-TH-PremwadeeNeural",
-    "rate": "+0%"
+    "rate": "+0%",
+    "region": "eastasia"
   },
   "sections": [
     {

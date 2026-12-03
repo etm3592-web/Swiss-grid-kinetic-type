@@ -244,7 +244,7 @@ if (bad.length) {
   process.exit(1);
 }
 const {scenes: _s, sections: _x, ...head} = old;
-const ep = {...head, style: 'swiss', voice: {provider: 'azure', name: 'th-TH-PremwadeeNeural', rate: '+0%'}, sections, scenes};
+const ep = {...head, style: 'swiss', voice: {provider: 'azure', name: 'th-TH-PremwadeeNeural', rate: '+0%', region: 'eastasia'}, sections, scenes};
 fs.writeFileSync(f, JSON.stringify(ep, null, 2) + '\n');
 const chars = scenes.reduce((a, s) => a + s.narration.length, 0);
 console.log(`${scenes.length} scenes, ${chars} chars ≈ ${(chars / 750).toFixed(1)} min of speech at the old pace`);
