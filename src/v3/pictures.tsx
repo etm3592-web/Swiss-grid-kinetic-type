@@ -532,6 +532,8 @@ const PTiles: React.FC<P> = ({scene}) => {
   const its = (scene.items as Pic[]) ?? [];
   const hub = scene.hub as Pic | undefined;
   const filled = scene.filled === true;
+  const subject = scene.subject as Pic | undefined; // one big tile on the left that the items belong to
+  const ss = subject ? cue(subject.at, 4) : 0;
   const cs = context.map((c, i) => cue(c.at, 4 + i * 6));
   const fs = flow.map((c, i) => cue(c.at, 30 + i * 10));
   const is = its.map((c, i) => cue(c.at, 60 + i * 12));
@@ -642,12 +644,14 @@ const PTiles: React.FC<P> = ({scene}) => {
     const gap = 36;
     const s = Math.min(rows === 1 ? 190 : 150, (CW - gap * (perRow - 1)) / perRow - 10);
     const rowH = (880 - areaTop) / rows;
+    const gx = subject ? CX + 320 : CX;
+    const gw = subject ? CW - 320 : CW;
     tilesEl = its.map((it, i) => {
       const r = Math.floor(i / perRow);
       const c = i % perRow;
       const inRow = Math.min(perRow, n - r * perRow);
       const span = inRow * s + (inRow - 1) * gap;
-      const x = CX + (CW - span) / 2 + c * (s + gap);
+      const x = gx + (gw - span) / 2 + c * (s + gap);
       const y = areaTop + r * rowH + (rowH - s - 70) / 2;
       return <Tile key={i} x={x} y={y} s={s} pic={it} start={is[i]} filled={filled} idx={i} />;
     });
@@ -656,6 +660,12 @@ const PTiles: React.FC<P> = ({scene}) => {
     <Exit>
       {nodes}
       {hasTop ? <HRule x={CX} y={370} w={CW} start={is[0] - 6} color={K.track} /> : null}
+      {subject ? (
+        <>
+          <Tile x={CX} y={areaTop + (680 - 220 - 70) / 2} s={220} pic={subject} start={ss} filled labelSize={36} shape="square" />
+          <Arrow x1={CX + 236} y1={areaTop + (680 - 70) / 2} x2={CX + 300} y2={areaTop + (680 - 70) / 2} p={p((is[0] ?? ss) - 6, 10)} color={K.red} />
+        </>
+      ) : null}
       {tilesEl}
     </Exit>
   );
