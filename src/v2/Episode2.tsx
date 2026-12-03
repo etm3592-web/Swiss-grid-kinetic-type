@@ -7,7 +7,9 @@ import type {Alignment, EpisodeProps} from '../types';
 import {Exit, K, L, sans, useP} from './look';
 import {SceneView2} from './scenes';
 import {Icon} from '../v3/pictures';
-import {SideComposition, applyStyle, isBauhaus} from '../v3/bauhaus';
+import {SideComposition, applyStyle, isBauhaus, isSwiss} from '../v3/bauhaus';
+import {Words} from '../components/motion';
+import {GRID, colX, COL_W} from '../theme';
 import {Music} from '../Episode';
 
 export type Section = {title?: string; sub?: string; chip?: string; source?: string; tag?: string; sidebar?: boolean; icon?: string};
@@ -53,6 +55,20 @@ const Header: React.FC<EpisodeProps> = ({episode, timed}) => {
   );
 };
 
+/** Swiss grid: the 12 columns drawn as hairlines, top → bottom, at the start of the episode. */
+const SwissGrid: React.FC = () => {
+  const p = useP();
+  const xs: number[] = [];
+  for (let c = 0; c < GRID.cols; c++) xs.push(colX(c), colX(c) + COL_W);
+  return (
+    <AbsoluteFill>
+      {xs.map((x, i) => (
+        <div key={i} style={{position: 'absolute', left: x, top: 0, width: 1, height: 1080 * p(i, 30), background: K.track, opacity: 0.7}} />
+      ))}
+    </AbsoluteFill>
+  );
+};
+
 const Progress: React.FC = () => {
   const frame = useCurrentFrame();
   const {durationInFrames} = useVideoConfig();
@@ -72,17 +88,38 @@ const Sidebar: React.FC<{sec: Section; n: number}> = ({sec, n}) => {
     <Exit>
       <div style={{position: 'absolute', left: L.margin, top: 152, width: L.sideW}}>
         <Reveal start={2}>
-          {isBauhaus() ? (
-            <div style={{...sans, width: 58, height: 58, borderRadius: '50%', background: K.red, color: K.paper, fontSize: 26, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 10}}>
+          {isSwiss() ? (
+            <div style={{...sans, fontSize: 170, fontWeight: 700, color: K.red, lineHeight: 0.95, letterSpacing: -8, marginLeft: -8}}>{String(n).padStart(2, '0')}</div>
+          ) : isBauhaus() ? (
+            <div
+              style={{
+                ...sans,
+                width: 58,
+                height: 58,
+                borderRadius: '50%',
+                background: K.red,
+                color: K.paper,
+                fontSize: 26,
+                fontWeight: 700,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                marginBottom: 10,
+              }}
+            >
               {String(n).padStart(2, '0')}
             </div>
           ) : (
             <div style={{...sans, fontSize: 30, fontWeight: 700, color: K.red}}>{String(n).padStart(2, '0')}</div>
           )}
         </Reveal>
-        <Reveal start={4}>
-          <div style={{...sans, fontSize: titleSize(sec.title ?? ''), fontWeight: 700, lineHeight: 1.22}}>{sec.title}</div>
-        </Reveal>
+        {isSwiss() ? (
+          <Words text={sec.title ?? ''} start={6} stagger={3} style={{...sans, fontSize: titleSize(sec.title ?? ''), fontWeight: 700, lineHeight: 1.22, marginTop: 14}} />
+        ) : (
+          <Reveal start={4}>
+            <div style={{...sans, fontSize: titleSize(sec.title ?? ''), fontWeight: 700, lineHeight: 1.22}}>{sec.title}</div>
+          </Reveal>
+        )}
         {sec.sub ? (
           <Reveal start={8} style={{marginTop: 18}}>
             <div style={{...sans, fontSize: 27, color: K.grey, lineHeight: 1.35}}>{sec.sub}</div>
@@ -97,7 +134,7 @@ const Sidebar: React.FC<{sec: Section; n: number}> = ({sec, n}) => {
           <div style={{marginTop: 44}}>
             <SideComposition n={n} icon={<Icon name={sec.icon} size={96} color={K.paper} stroke={1.8} />} />
           </div>
-        ) : sec.icon ? (
+        ) : sec.icon && !isSwiss() ? (
           <div style={{marginTop: 40, transform: `scale(${0.6 + 0.4 * p(8, 16)})`, transformOrigin: 'left center', opacity: p(8, 16)}}>
             <Icon name={sec.icon} size={170} color={K.red} stroke={1.3} />
           </div>
@@ -187,6 +224,7 @@ export const Episode2: React.FC<EpisodeProps> = (props) => {
   }
   return (
     <AbsoluteFill style={{background: K.paper, ...sans, color: K.ink}}>
+      {isSwiss() ? <SwissGrid /> : null}
       {groups.map((g, i) =>
         sections[g.sec] && sections[g.sec].sidebar !== false ? (
           <Sequence key={`side${i}`} from={g.from} durationInFrames={g.frames} name={`side ${g.sec + 1}`}>

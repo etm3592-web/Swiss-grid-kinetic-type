@@ -11,7 +11,9 @@ import {Reveal, ease} from '../components/motion';
 import {useCue} from '../timing';
 import type {Episode, Scene} from '../types';
 import {Box, Exit, HRule, K, L, T2, sans, useP} from '../v2/look';
-import {Shape, type ShapeKind, isBauhaus} from './bauhaus';
+import {Shape, type ShapeKind, isBauhaus, isSwiss} from './bauhaus';
+import {Words} from '../components/motion';
+import {COL_W, GRID, colX} from '../theme';
 
 type P = {
   scene: Scene;
@@ -87,6 +89,13 @@ export const Tile: React.FC<{
   const ls = labelSize ?? (s >= 200 ? 34 : s >= 150 ? 30 : 26);
   return (
     <>
+      {isSwiss() && idx !== undefined && s >= 120 ? (
+        <div style={{position: 'absolute', left: x, top: y - 34}}>
+          <Reveal start={start + 2}>
+            <div style={{fontFamily: '"IBM Plex Mono", monospace', fontSize: 20, fontWeight: 600, color: pic.accent ? K.red : K.grey}}>{String(idx + 1).padStart(2, '0')}</div>
+          </Reveal>
+        </div>
+      ) : null}
       <div style={{position: 'absolute', left: x, top: y, width: s, height: s}}>
         <Pop start={start} style={{width: s, height: s}}>
           <div
@@ -237,6 +246,31 @@ const Keyword: React.FC<{
   </T2>
 );
 
+/** Kinetic word: slides in from the right while its tracking closes up. */
+const KineticWord: React.FC<{start: number; text: string; size: number; color: string}> = ({start, text, size, color}) => {
+  const f = useCurrentFrame();
+  const p = interpolate(f, [start, start + 18], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: ease});
+  return (
+    <div style={{overflow: 'hidden', padding: '0.12em 0', margin: '-0.12em 0'}}>
+      <div
+        style={{
+          ...sans,
+          fontSize: size,
+          fontWeight: 700,
+          lineHeight: 1.2,
+          color,
+          whiteSpace: 'nowrap',
+          letterSpacing: (1 - p) * 40 - 2,
+          transform: `translateX(${(1 - p) * 220}px)`,
+          opacity: p,
+        }}
+      >
+        {text}
+      </div>
+    </div>
+  );
+};
+
 /* =====================================================================
  * p-hook: one big icon scene + small badges popping around it, keywords on the right.
  * ===================================================================== */
@@ -321,22 +355,25 @@ const PHook: React.FC<P> = ({scene}) => {
         </div>
       ))}
       <div style={{position: 'absolute', left: 1080, top: 230}}>
-        {words.map((w, i) => (
-          <Reveal key={i} start={ws[i]}>
-            <div
-              style={{
-                ...sans,
-                fontSize: 120,
-                fontWeight: 700,
-                lineHeight: 1.2,
-                color: w.accent ? K.red : K.ink,
-              }}
-            >
-              {w.text}
-            </div>
-          </Reveal>
-        ))}
+        {isSwiss()
+          ? words.map((w, i) => <KineticWord key={i} start={ws[i]} text={w.text} size={130} color={w.accent ? K.red : K.ink} />)
+          : words.map((w, i) => (
+              <Reveal key={i} start={ws[i]}>
+                <div
+                  style={{
+                    ...sans,
+                    fontSize: 120,
+                    fontWeight: 700,
+                    lineHeight: 1.2,
+                    color: w.accent ? K.red : K.ink,
+                  }}
+                >
+                  {w.text}
+                </div>
+              </Reveal>
+            ))}
       </div>
+      {isSwiss() ? <HRule x={1080} y={230 + words.length * 156 + 10} w={RX - 1080} start={(ws.at(-1) ?? 60) + 6} weight={14} color={K.red} /> : null}
     </Exit>
   );
 };
@@ -378,7 +415,64 @@ const BTitle: React.FC<P> = ({scene, episode}) => {
   );
 };
 
-const PTitle: React.FC<P> = (props) => (isBauhaus() ? <BTitle {...props} /> : <PTitleSwiss {...props} />);
+const KTitle: React.FC<P> = ({scene, episode}) => {
+  const icons = ((scene.icons as string[]) ?? []).slice(0, 8);
+  const p = useP();
+  const c0 = GRID.cols - icons.length;
+  return (
+    <Exit>
+      <div style={{position: 'absolute', left: SX - 10, top: 120}}>
+        <KineticWord start={2} text={episode.id.replace(/_/g, '.')} size={300} color={K.red} />
+      </div>
+      <Words
+        text={episode.title}
+        start={8}
+        stagger={3}
+        style={{...sans, position: 'absolute', left: colX(5), top: 200, width: L.right - colX(5), fontSize: 72, fontWeight: 700, lineHeight: 1.2}}
+      />
+      <HRule x={SX} y={600} w={L.right - SX} start={14} weight={3} />
+      {icons.map((ic, i) => (
+        <div
+          key={i}
+          style={{
+            position: 'absolute',
+            left: colX(c0 + i),
+            top: 640,
+            width: COL_W,
+            height: COL_W,
+            border: `3px solid ${i === icons.length - 1 ? K.red : K.ink}`,
+            boxSizing: 'border-box',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            opacity: p(16 + i * 3, 10),
+            transform: `translateY(${(1 - p(16 + i * 3, 14)) * 40}px)`,
+          }}
+        >
+          <Icon name={ic} size={COL_W * 0.55} color={i === icons.length - 1 ? K.red : K.ink} />
+        </div>
+      ))}
+      {icons.map((_, i) => (
+        <div
+          key={`n${i}`}
+          style={{
+            position: 'absolute',
+            left: colX(c0 + i),
+            top: 640 + COL_W + 12,
+            opacity: p(20 + i * 3, 10),
+            fontFamily: '"IBM Plex Mono", monospace',
+            fontSize: 20,
+            color: K.grey,
+          }}
+        >
+          {String(i + 1).padStart(2, '0')}
+        </div>
+      ))}
+    </Exit>
+  );
+};
+
+const PTitle: React.FC<P> = (props) => (isBauhaus() ? <BTitle {...props} /> : isSwiss() ? <KTitle {...props} /> : <PTitleSwiss {...props} />);
 const PTitleSwiss: React.FC<P> = ({scene, episode}) => {
   const icons = (scene.icons as string[]) ?? [];
   const p = useP();
@@ -1038,7 +1132,7 @@ const PEquation: React.FC<P> = ({scene}) => {
       {conds.map((c, i) => {
         const cw = 190;
         const gap = (CW - cw * conds.length) / Math.max(1, conds.length - 1);
-        return <Tile key={i} x={CX + i * (cw + gap)} y={520} s={cw} pic={{...c, accent: true}} start={cs[i]} idx={i + 1} />;
+        return <Tile key={i} x={CX + i * (cw + gap)} y={520} s={cw} pic={{...c, accent: true}} start={cs[i]} idx={isBauhaus() ? i + 1 : i} />;
       })}
     </Exit>
   );

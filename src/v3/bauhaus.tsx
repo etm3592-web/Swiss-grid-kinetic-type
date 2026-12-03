@@ -28,6 +28,8 @@ export const applyStyle = (style?: string) => {
   }
 };
 export const isBauhaus = () => current === 'bauhaus';
+/** Swiss & kinetic: the v2 paper palette and Plex type, plus a visible 12-column grid, big numerals and word-by-word type. */
+export const isSwiss = () => current === 'swiss';
 
 export type ShapeKind = 'circle' | 'square' | 'triangle' | 'half' | 'quarter';
 
