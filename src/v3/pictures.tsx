@@ -531,8 +531,12 @@ const PTiles: React.FC<P> = ({scene}) => {
   const cue = useCue();
   const p = useP();
   const context = (scene.context as Pic[]) ?? [];
-  const flow = (scene.flow as Pic[]) ?? [];
-  const its = (scene.items as Pic[]) ?? [];
+  const flowRaw = (scene.flow as Pic[]) ?? [];
+  const itemsRaw = (scene.items as Pic[]) ?? [];
+  // a flow with no items becomes the main row of tiles, joined by arrows
+  const flowOnly = !itemsRaw.length && flowRaw.length > 0;
+  const flow = flowOnly ? [] : flowRaw;
+  const its = flowOnly ? flowRaw : itemsRaw;
   const hub = scene.hub as Pic | undefined;
   const filled = scene.filled === true;
   const subject = scene.subject as Pic | undefined; // one big tile on the left that the items belong to
@@ -642,9 +646,9 @@ const PTiles: React.FC<P> = ({scene}) => {
       </>
     );
   } else {
-    const perRow = n <= 5 ? n : Math.ceil(n / 2);
+    const perRow = n <= 5 || flowOnly ? n : Math.ceil(n / 2);
     const rows = Math.ceil(n / perRow);
-    const gap = 36;
+    const gap = flowOnly ? 64 : 36;
     const gx = subject ? CX + 320 : CX;
     const gw = subject ? CW - 320 : CW;
     const s = Math.min(rows === 1 ? 190 : 150, (gw - gap * (perRow - 1)) / perRow - 10);
@@ -656,7 +660,12 @@ const PTiles: React.FC<P> = ({scene}) => {
       const span = inRow * s + (inRow - 1) * gap;
       const x = gx + (gw - span) / 2 + c * (s + gap);
       const y = areaTop + r * rowH + (rowH - s - 70) / 2;
-      return <Tile key={i} x={x} y={y} s={s} pic={it} start={is[i]} filled={filled} idx={i} />;
+      return (
+        <React.Fragment key={i}>
+          <Tile x={x} y={y} s={s} pic={it} start={is[i]} filled={filled} idx={i} />
+          {flowOnly && c ? <Arrow x1={x - gap + 8} y1={y + s / 2} x2={x - 10} y2={y + s / 2} p={p(is[i] - 4, 10)} /> : null}
+        </React.Fragment>
+      );
     });
   }
   return (
