@@ -118,9 +118,9 @@ export const Tile: React.FC<{
         <div
           style={{
             position: 'absolute',
-            left: x - 40,
+            left: x - 16,
             top: y + s + 14,
-            width: s + 80,
+            width: s + 32, // inside the gap to the next tile; long Thai labels wrap
             textAlign: 'center',
           }}
         >
@@ -282,6 +282,9 @@ const PHook: React.FC<P> = ({scene}) => {
   const ms = cue(main.at, 2);
   const bs = badges.map((b, i) => cue(b.at, 20 + i * 15));
   const ws = words.map((w, i) => cue(w.at, 60 + i * 15));
+  // shrink the keywords when the longest line would run past the right margin (Thai marks take no width)
+  const lineW = (txt: string) => [...txt.replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g, '')].reduce((a, c) => a + (c === ' ' ? 0.28 : 0.6), 0);
+  const hookSize = Math.min(130, Math.floor((RX - 1080 - 10) / Math.max(1, ...words.map((w) => lineW(w.text)))));
   const cxm = 520;
   const cym = 520;
   const bh = isBauhaus();
@@ -356,7 +359,7 @@ const PHook: React.FC<P> = ({scene}) => {
       ))}
       <div style={{position: 'absolute', left: 1080, top: 230}}>
         {isSwiss()
-          ? words.map((w, i) => <KineticWord key={i} start={ws[i]} text={w.text} size={130} color={w.accent ? K.red : K.ink} />)
+          ? words.map((w, i) => <KineticWord key={i} start={ws[i]} text={w.text} size={hookSize} color={w.accent ? K.red : K.ink} />)
           : words.map((w, i) => (
               <Reveal key={i} start={ws[i]}>
                 <div
@@ -373,7 +376,7 @@ const PHook: React.FC<P> = ({scene}) => {
               </Reveal>
             ))}
       </div>
-      {isSwiss() ? <HRule x={1080} y={230 + words.length * 156 + 10} w={RX - 1080} start={(ws.at(-1) ?? 60) + 6} weight={14} color={K.red} /> : null}
+      {isSwiss() ? <HRule x={1080} y={230 + words.length * Math.round(hookSize * 1.2) + 10} w={RX - 1080} start={(ws.at(-1) ?? 60) + 6} weight={14} color={K.red} /> : null}
     </Exit>
   );
 };
@@ -642,10 +645,10 @@ const PTiles: React.FC<P> = ({scene}) => {
     const perRow = n <= 5 ? n : Math.ceil(n / 2);
     const rows = Math.ceil(n / perRow);
     const gap = 36;
-    const s = Math.min(rows === 1 ? 190 : 150, (CW - gap * (perRow - 1)) / perRow - 10);
-    const rowH = (880 - areaTop) / rows;
     const gx = subject ? CX + 320 : CX;
     const gw = subject ? CW - 320 : CW;
+    const s = Math.min(rows === 1 ? 190 : 150, (gw - gap * (perRow - 1)) / perRow - 10);
+    const rowH = (880 - areaTop) / rows;
     tilesEl = its.map((it, i) => {
       const r = Math.floor(i / perRow);
       const c = i % perRow;
@@ -1138,7 +1141,7 @@ const PEquation: React.FC<P> = ({scene}) => {
         </>
       ) : null}
       <Tile x={rx} y={y} s={s} pic={result} start={rs} filled shape="circle" />
-      <HRule x={CX} y={470} w={CW} start={cs[0] - 6} color={K.track} />
+      {conds.length ? <HRule x={CX} y={470} w={CW} start={cs[0] - 6} color={K.track} /> : null}
       {conds.map((c, i) => {
         const cw = 190;
         const gap = (CW - cw * conds.length) / Math.max(1, conds.length - 1);
