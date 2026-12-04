@@ -8,7 +8,7 @@ export default {
     {type: 'p-tiles', items: [t('equal', 'ขึ้นต้นด้วย =', 'เครื่องหมายเท่ากับ'), t('grid-dots', 'อ้างเซลล์', 'การอ้างอิงเซลล์'), t('keyboard-off', 'ไม่พิมพ์ตัวเลข', 'ไม่พิมพ์ตัวเลข'), t('currency-dollar', '$ ล็อก', 'ดอลลาร์', 1)]},
     {type: 'p-tiles', items: [
       t('sum', 'SUM · MEDIAN', 'อย่างซัม'), t('filter', 'COUNTIFS', 'เคาน์ทอิฟส์'), t('git-branch', 'IF', 'อย่างอิฟ'), t('search', 'XLOOKUP', 'เอ็กซ์ลุกอัป'),
-      t('list', 'UNIQUE · FILTER', 'ยูนีก'), t('chart-histogram', 'PERCENTILE', 'เปอร์เซ็นไทล์'), t('scale', 'SUMPRODUCT', 'ซัมโปรดักต์'), t('table', 'GROUPBY', 'กรุ๊ปบาย', 1)]},
+      t('list', 'UNIQUE · FILTER', 'ยูนีก'), t('chart-histogram', 'Percentile', 'เปอร์เซ็นไทล์'), t('scale', 'Sumproduct', 'ซัมโปรดักต์'), t('table', 'GROUPBY', 'กรุ๊ปบาย', 1)]},
     {type: 'p-tiles', items: [t('arrows-diff', '% เปลี่ยนแปลง', 'ร้อยละการเปลี่ยนแปลง'), t('users', 'ต่อ 10,000 ราย', 'หนึ่งหมื่นราย'), t('server', 'Availability', 'ความพร้อมใช้งาน'), t('click', 'CTR', 'อัตราการคลิก'), t('clock-check', '% ทันเวลา', 'แก้ไขทันเวลา', 1)]},
     {type: 'p-tiles', items: [t('heading', 'ชื่อ = ข้อสรุป', 'ตั้งชื่อที่บอก'), t('axis-y', 'แกน · หน่วย · ที่มา', 'ระบุแกน'), t('number-0', 'เริ่มที่ 0', 'เริ่มที่ศูนย์'), t('sort-descending', 'เรียงมากไปน้อย', 'เรียงจากมาก'), t('eraser', 'ลบเส้นเกิน', 'ลบเส้น'), t('palette', 'สีเน้นจุดเดียว', 'ใช้สีเน้น'), t('cube-off', 'ไม่ใช้ 3 มิติ', 'สามมิติ', 1)]},
     {type: 'p-columns', groups: [

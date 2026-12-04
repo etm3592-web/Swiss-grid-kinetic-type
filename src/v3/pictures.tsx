@@ -1093,7 +1093,7 @@ const PEquation: React.FC<P> = ({scene}) => {
   const s = 150;
   const y = 190;
   const xs = lhs.map((_, i) => CX + i * (s + 110));
-  const rx = RX - s;
+  const rx = RX - s - 50; // room for a label wider than the tile
   return (
     <Exit>
       {lhs.map((t, i) => (

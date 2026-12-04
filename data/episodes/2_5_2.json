@@ -170,12 +170,12 @@
         },
         {
           "icon": "chart-histogram",
-          "label": "PERCENTILE",
+          "label": "Percentile",
           "at": "เปอร์เซ็นไทล์"
         },
         {
           "icon": "scale",
-          "label": "SUMPRODUCT",
+          "label": "Sumproduct",
           "at": "ซัมโปรดักต์"
         },
         {
