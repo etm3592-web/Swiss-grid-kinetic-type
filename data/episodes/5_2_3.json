@@ -158,22 +158,22 @@
         },
         {
           "icon": "bulb",
-          "label": "AI เสนอ คนตัดสิน",
+          "label": "AI เสนอ",
           "at": "ระดับสอง"
         },
         {
           "icon": "user-check",
-          "label": "AI ทำ คนตรวจ",
+          "label": "คนตรวจก่อนใช้",
           "at": "ระดับสาม"
         },
         {
           "icon": "eye",
-          "label": "AI ทำ คนสุ่มตรวจ",
+          "label": "คนสุ่มตรวจ",
           "at": "ระดับสี่"
         },
         {
           "icon": "robot",
-          "label": "AI ทำเองทั้งหมด",
+          "label": "AI ทำเอง",
           "at": "และระดับห้า",
           "accent": true
         }
