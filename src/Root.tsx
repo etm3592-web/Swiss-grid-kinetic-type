@@ -1,12 +1,15 @@
 import React from 'react';
 import {CalculateMetadataFunction, Composition, staticFile} from 'remotion';
 import {EpisodeComp} from './Episode';
+import {RefEpisode} from './v4/ref';
 import {EPISODES} from './episodes';
 import {FPS, H, LEAD, TAIL, W} from './theme';
 import type {Alignment, EpisodeProps, TimedScene} from './types';
 
 // Scenes that should breathe a little longer than their narration.
 const EXTRA: Record<string, number> = {hook: 0.6, title: 1.2, outro: 1.5};
+
+const REF_IDS = ['1_1'];
 
 const calc: CalculateMetadataFunction<EpisodeProps> = async ({props}) => {
   const {episode} = props;
@@ -30,6 +33,20 @@ export const Root: React.FC = () => (
         key={episode.id}
         id={`ep-${episode.id.replace(/_/g, '-')}`}
         component={EpisodeComp}
+        width={W}
+        height={H}
+        fps={FPS}
+        durationInFrames={FPS}
+        defaultProps={{episode, timed: []}}
+        calculateMetadata={calc}
+      />
+    ))}
+    {/* Reference-video look (sample): one composition per episode that has a ref design. */}
+    {EPISODES.filter((e) => REF_IDS.includes(e.id)).map((episode) => (
+      <Composition
+        key={`ref-${episode.id}`}
+        id={`ref-${episode.id.replace(/_/g, '-')}`}
+        component={RefEpisode}
         width={W}
         height={H}
         fps={FPS}

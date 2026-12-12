@@ -12,6 +12,7 @@ const stillsOnly = args.includes('--stills-only');
 const noStills = args.includes('--no-stills');
 const outDir = args.find((a) => a.startsWith('--out-dir='))?.split('=')[1] ?? 'out';
 const copyTo = args.find((a) => a.startsWith('--copy-to='))?.split('=')[1];
+const comp = args.find((a) => a.startsWith('--comp='))?.split('=')[1] ?? 'ep';
 const ids = args.filter((a) => !a.startsWith('--'));
 const browserExecutable = fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined;
 
@@ -21,7 +22,7 @@ const serveUrl = await bundle({entryPoint: path.resolve('src/index.ts')});
 for (const id of ids) {
   const composition = await selectComposition({
     serveUrl,
-    id: `ep-${id.replace(/_/g, '-')}`,
+    id: `${comp}-${id.replace(/_/g, '-')}`,
     browserExecutable,
   });
   const timed = composition.props.timed;
