@@ -2,6 +2,7 @@ import React from 'react';
 import {CalculateMetadataFunction, Composition, staticFile} from 'remotion';
 import {EpisodeComp} from './Episode';
 import {RefEpisode} from './v4/ref';
+import {NoteEpisode} from './v5/note';
 import {EPISODES} from './episodes';
 import {FPS, H, LEAD, TAIL, W} from './theme';
 import type {Alignment, EpisodeProps, TimedScene} from './types';
@@ -33,6 +34,20 @@ export const Root: React.FC = () => (
         key={episode.id}
         id={`ep-${episode.id.replace(/_/g, '-')}`}
         component={EpisodeComp}
+        width={W}
+        height={H}
+        fps={FPS}
+        durationInFrames={FPS}
+        defaultProps={{episode, timed: []}}
+        calculateMetadata={calc}
+      />
+    ))}
+    {/* Second reference look ("note", cream cards + yellow highlighter), sample. */}
+    {EPISODES.filter((e) => REF_IDS.includes(e.id)).map((episode) => (
+      <Composition
+        key={`note-${episode.id}`}
+        id={`note-${episode.id.replace(/_/g, '-')}`}
+        component={NoteEpisode}
         width={W}
         height={H}
         fps={FPS}

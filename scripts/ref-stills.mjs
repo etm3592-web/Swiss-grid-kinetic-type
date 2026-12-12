@@ -1,5 +1,5 @@
 // Contact sheet for a "ref" composition at several points per scene.
-// Usage: node scripts/ref-stills.mjs <id> [fractions=0.3,0.65,0.95] [--scenes=0,3]
+// Usage: node scripts/ref-stills.mjs <id> [fractions=0.3,0.65,0.95] [--scenes=0,3] [--comp=ref|note]
 import {bundle} from '@remotion/bundler';
 import {renderStill, selectComposition} from '@remotion/renderer';
 import {execFileSync} from 'node:child_process';
@@ -8,11 +8,12 @@ import path from 'node:path';
 
 const [id, fr = '0.3,0.65,0.95'] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const only = process.argv.find((a) => a.startsWith('--scenes='))?.split('=')[1]?.split(',').map(Number);
+const comp = process.argv.find((a) => a.startsWith('--comp='))?.split('=')[1] ?? 'ref';
 const fracs = fr.split(',').map(Number);
 const browserExecutable = fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined;
 const serveUrl = await bundle({entryPoint: path.resolve('src/index.ts')});
-const composition = await selectComposition({serveUrl, id: `ref-${id.replace(/_/g, '-')}`, browserExecutable});
-const dir = path.join('out/ref/stills', id);
+const composition = await selectComposition({serveUrl, id: `${comp}-${id.replace(/_/g, '-')}`, browserExecutable});
+const dir = path.join(`out/${comp}/stills`, id);
 fs.mkdirSync(dir, {recursive: true});
 const files = [];
 for (const t of composition.props.timed) {
@@ -25,6 +26,6 @@ for (const t of composition.props.timed) {
 }
 const cols = fracs.length;
 const layout = files.map((_, k) => `${(k % cols) * 640}_${Math.floor(k / cols) * 360}`).join('|');
-const out = path.join('out/ref', `${id}_sheet${only ? '_' + only.join('-') : ''}.png`);
+const out = path.join(`out/${comp}`, `${id}_sheet${only ? '_' + only.join('-') : ''}.png`);
 execFileSync('ffmpeg', ['-y', '-v', 'error', ...files.flatMap((f) => ['-i', f]), '-filter_complex', `xstack=inputs=${files.length}:layout=${layout}:fill=white`, out]);
 console.log(out, (composition.durationInFrames / 30).toFixed(1) + 's');
