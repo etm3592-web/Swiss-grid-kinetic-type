@@ -56,7 +56,14 @@ export const Reveal: React.FC<{
 };
 
 const segmenter = new Intl.Segmenter('th', {granularity: 'word'});
-export const splitWords = (s: string) => Array.from(segmenter.segment(s), (x) => x.segment);
+const PREFIX = new Set(['ความ', 'การ']); // noun prefixes: never leave one hanging at the end of a line
+export const splitWords = (s: string) =>
+  Array.from(segmenter.segment(s), (x) => x.segment).reduce<string[]>((out, w) => {
+    const prev = out.at(-1);
+    if (prev && PREFIX.has(prev) && w !== ' ') out[out.length - 1] = prev + w;
+    else out.push(w);
+    return out;
+  }, []);
 
 /** Kinetic headline: Thai-aware word segmentation, each word rises in turn. */
 export const Words: React.FC<{

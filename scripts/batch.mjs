@@ -16,7 +16,12 @@ const ids = args.filter((a) => !a.startsWith('--'));
 const browserExecutable = fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined;
 
 fs.mkdirSync(outDir, {recursive: true});
-const serveUrl = await bundle({entryPoint: path.resolve('src/index.ts')});
+// Tabler's single-file build holds the same icons as its 5,000 ES modules and bundles in seconds instead of minutes.
+const icons = path.resolve('node_modules/@tabler/icons-react/dist/cjs/tabler-icons-react.cjs');
+const serveUrl = await bundle({
+  entryPoint: path.resolve('src/index.ts'),
+  webpackOverride: (c) => ({...c, resolve: {...c.resolve, alias: {...c.resolve?.alias, '@tabler/icons-react$': icons}}}),
+});
 
 for (const id of ids) {
   const composition = await selectComposition({

@@ -6,18 +6,22 @@ import {SceneCtx} from '../timing';
 import type {Alignment, EpisodeProps} from '../types';
 import {Exit, K, L, sans, useP} from './look';
 import {SceneView2} from './scenes';
-import {Icon} from '../v3/pictures';
+import {BIG} from '../v3/big';
+import {fitBlock} from '../v3/fit';
+import {Icon} from '../v3/parts';
 import {SideComposition, applyStyle, isBauhaus, isSwiss} from '../v3/bauhaus';
 import {Words} from '../components/motion';
 import {GRID, colX, COL_W} from '../theme';
 import {Music} from '../Episode';
 
-export type Section = {title?: string; sub?: string; chip?: string; source?: string; tag?: string; sidebar?: boolean; icon?: string};
+export type Section = {title?: string; sub?: string; chip?: string; tag?: string; sidebar?: boolean; icon?: string};
 
 const titleSize = (t: string) => {
   const n = t.replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g, '').length;
   return n <= 16 ? 60 : n <= 26 ? 52 : 46;
 };
+/** Scenes drawn by the large picture templates (the chart scenes of 2.3.1 keep the wide sidebar). */
+const isPicture = (s: Record<string, unknown>) => String(s.type).startsWith('p-') || (s.type === 'outro' && Boolean(s.icon));
 const secOf = (s: Record<string, unknown>) => (typeof s.section === 'number' ? s.section : 0);
 
 /** Header: series mark + breadcrumb on the left, section counter on the right, rule below. */
@@ -44,7 +48,7 @@ const Header: React.FC<EpisodeProps> = ({episode, timed}) => {
         </Reveal>
         <div style={{width: 36}} />
         <Reveal start={6}>
-          <div style={{...sans, fontSize: 24, color: K.grey, fontWeight: 400}}>{`Module ${episode.module} · บทที่ ${episode.number} · ${episode.title}`}</div>
+          <div style={{...sans, fontSize: 28, color: K.grey, fontWeight: 400}}>{episode.title}</div>
         </Reveal>
       </div>
       <div style={{position: 'absolute', right: 1920 - L.right, top: L.headerY - 24, ...sans, fontSize: 34, fontWeight: 700}}>
@@ -81,12 +85,15 @@ const Progress: React.FC = () => {
   );
 };
 
-/** Section sidebar: number, title, subtitle, chip, source line and the vertical divider. */
-const Sidebar: React.FC<{sec: Section; n: number}> = ({sec, n}) => {
+/** Section sidebar: number, title, subtitle, chip and the vertical divider. `big` = narrow sidebar beside a large picture. */
+const Sidebar: React.FC<{sec: Section; n: number; big: boolean}> = ({sec, n, big}) => {
   const p = useP();
+  const size = big ? fitBlock(sec.title ?? '', BIG.sideW, 440, 60, 40, 1.22) : titleSize(sec.title ?? '');
+  // chips that only repeat the chapter numbering ("หัวข้อ 2.1") are not shown
+  const chip = sec.chip && !/^หัวข้อ\s*[\d.]/.test(sec.chip) ? sec.chip : undefined;
   return (
     <Exit>
-      <div style={{position: 'absolute', left: L.margin, top: 152, width: L.sideW}}>
+      <div style={{position: 'absolute', left: L.margin, top: 152, width: big ? BIG.sideW : L.sideW}}>
         <Reveal start={2}>
           {isSwiss() ? (
             <div style={{...sans, fontSize: 170, fontWeight: 700, color: K.red, lineHeight: 0.95, letterSpacing: -8, marginLeft: -8}}>{String(n).padStart(2, '0')}</div>
@@ -114,10 +121,10 @@ const Sidebar: React.FC<{sec: Section; n: number}> = ({sec, n}) => {
           )}
         </Reveal>
         {isSwiss() ? (
-          <Words text={sec.title ?? ''} start={6} stagger={3} style={{...sans, fontSize: titleSize(sec.title ?? ''), fontWeight: 700, lineHeight: 1.22, marginTop: 14}} />
+          <Words text={sec.title ?? ''} start={6} stagger={3} style={{...sans, fontSize: size, fontWeight: 700, lineHeight: 1.22, marginTop: 14}} />
         ) : (
           <Reveal start={4}>
-            <div style={{...sans, fontSize: titleSize(sec.title ?? ''), fontWeight: 700, lineHeight: 1.22}}>{sec.title}</div>
+            <div style={{...sans, fontSize: size, fontWeight: 700, lineHeight: 1.22}}>{sec.title}</div>
           </Reveal>
         )}
         {sec.sub ? (
@@ -125,9 +132,9 @@ const Sidebar: React.FC<{sec: Section; n: number}> = ({sec, n}) => {
             <div style={{...sans, fontSize: 27, color: K.grey, lineHeight: 1.35}}>{sec.sub}</div>
           </Reveal>
         ) : null}
-        {sec.chip ? (
+        {chip ? (
           <Reveal start={10} style={{marginTop: 22}}>
-            <span style={{...sans, display: 'inline-block', background: K.ink, color: K.paper, fontSize: 23, fontWeight: 500, padding: '8px 14px'}}>{sec.chip}</span>
+            <span style={{...sans, display: 'inline-block', background: K.ink, color: K.paper, fontSize: 23, fontWeight: 500, padding: '8px 14px'}}>{chip}</span>
           </Reveal>
         ) : null}
         {sec.icon && isBauhaus() ? (
@@ -140,14 +147,7 @@ const Sidebar: React.FC<{sec: Section; n: number}> = ({sec, n}) => {
           </div>
         ) : null}
       </div>
-      {sec.source ? (
-        <div style={{position: 'absolute', left: L.margin, top: 868, width: L.sideW}}>
-          <Reveal start={14}>
-            <div style={{...sans, fontSize: 21, color: K.grey}}>{sec.source}</div>
-          </Reveal>
-        </div>
-      ) : null}
-      <div style={{position: 'absolute', left: L.divider, top: L.top, width: 3, height: (L.bottom - L.top) * p(0, 22), background: K.ink}} />
+      <div style={{position: 'absolute', left: big ? BIG.divider : L.divider, top: L.top, width: 3, height: (L.bottom - L.top) * p(0, 22), background: K.ink}} />
     </Exit>
   );
 };
@@ -215,12 +215,15 @@ export const Episode2: React.FC<EpisodeProps> = (props) => {
   applyStyle(episode.style);
   const sections = (episode.sections as Section[]) ?? [];
   // group consecutive scenes of the same section so the sidebar persists across them
-  const groups: {sec: number; from: number; frames: number}[] = [];
+  const groups: {sec: number; from: number; frames: number; big: boolean}[] = [];
   for (const t of timed) {
     const s = secOf(t.scene);
     const g = groups.at(-1);
-    if (g && g.sec === s) g.frames += t.frames;
-    else groups.push({sec: s, from: t.from, frames: t.frames});
+    const big = isSwiss() && isPicture(t.scene);
+    if (g && g.sec === s) {
+      g.frames += t.frames;
+      g.big = g.big && big;
+    } else groups.push({sec: s, from: t.from, frames: t.frames, big});
   }
   return (
     <AbsoluteFill style={{background: K.paper, ...sans, color: K.ink}}>
@@ -229,7 +232,7 @@ export const Episode2: React.FC<EpisodeProps> = (props) => {
         sections[g.sec] && sections[g.sec].sidebar !== false ? (
           <Sequence key={`side${i}`} from={g.from} durationInFrames={g.frames} name={`side ${g.sec + 1}`}>
             <SceneCtx.Provider value={{alignment: timed[0].alignment, frames: g.frames}}>
-              <Sidebar sec={sections[g.sec]} n={g.sec + 1} />
+              <Sidebar sec={sections[g.sec]} n={g.sec + 1} big={g.big} />
             </SceneCtx.Provider>
           </Sequence>
         ) : null,
